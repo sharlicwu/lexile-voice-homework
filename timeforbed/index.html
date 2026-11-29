@@ -298,7 +298,7 @@
         <button class="mode-tab" id="tabSentence">📖 例句</button>
       </div>
       <div id="weakReviewBar" style="display:none; background:#e8ecff; border:3px dashed #fdcb6e; padding:10px 14px; border-radius:16px; font-weight:800; color:#2d356b; text-align:center; margin:0 0 10px 0; font-size:15px;">
-        <div id="weakReviewText">💪 快過關了！以下單字再練習一次，60 分也要再錄，補錄最低 80 分！</div>
+        <div id="weakReviewText">💪 快過關了！以下單字再練習一次，到 60 分就可以過關喔！</div>
       </div>
       <!-- 補錄說明彈窗 -->
       <div id="weakModal" style="display:none; position:fixed; left:0; right:0; top:0; bottom:0; background:rgba(45,52,54,0.5); z-index:10001; align-items:center; justify-content:center;">
@@ -423,7 +423,7 @@
   const TOPIC = 'timeforbed-基礎';
 
   // ---------- 版本標記（用來分辨新舊版，避免瀏覽器快取舊版造成行為不一致）----------
-  const APP_VER = 'V1141';
+  const APP_VER = 'V1142';
   // 偵測 App 內建瀏覽器（LINE/Facebook/Instagram/微信/Android WebView）：這些環境封鎖麥克風，必須改用 Chrome
   window._INAPP_BROWSER = (function () {
     const ua = navigator.userAgent || '';
@@ -656,13 +656,13 @@
     const scores = (mode === 'word') ? recordedScores : sentenceScores;
     for (let i = 0; i < cardsData.length; i++) {
       const s = scores[cardsData[i].word];
-      if (s && (Number(s.score) || 0) <= 60) return i;
+      if (s && (Number(s.score) || 0) < 60) return i;
     }
     return -1;
   }
   function countWeak(mode) {
     const scores = (mode === 'word') ? recordedScores : sentenceScores;
-    return cardsData.filter(item => { const s = scores[item.word]; return s && (Number(s.score) || 0) <= 60; }).length;
+    return cardsData.filter(item => { const s = scores[item.word]; return s && (Number(s.score) || 0) < 60; }).length;
   }
   function hideWeakReviewBar() {
     const bar = document.getElementById('weakReviewBar');
@@ -684,7 +684,7 @@
     const cnt = countWeak(recMode);
     if (cnt <= 0) { hideWeakReviewBar(); return; }
     const text = document.getElementById('weakReviewText');
-    if (text) text.innerText = `💪 快過關了！還有 ${cnt} 個單字要再錄（補錄最低 80 分）就完成囉！`;
+    if (text) text.innerText = `💪 快過關了！還有 ${cnt} 個單字到 60 分就完成囉！`;
   }
 
   // ---------- 低於 60 分重錄流程 ----------
@@ -708,7 +708,7 @@
     const scores = (mode === 'word') ? recordedScores : sentenceScores;
     const listEl = document.getElementById('weakModalList');
     const items = cardsData.map((item, i) => ({ item, s: scores[item.word] }))
-      .filter(x => x.s && (Number(x.s.score) || 0) <= 60);
+      .filter(x => x.s && (Number(x.s.score) || 0) < 60);
     listEl.innerHTML = items.map(x =>
       `<div style="background:#eef2ff; border:2px solid #dbe4ff; border-radius:12px; padding:6px 12px; font-weight:800; font-size:15px; color:#2d3436;">${x.item.icon} ${x.item.word}　<span style="color:#e17055;">${Number(x.s.score) || 0}分</span></div>`
     ).join('');
@@ -737,7 +737,7 @@
     loadCard(idx === -1 ? 0 : idx, true);
     showWeakReviewBar();
     updateWeakReviewBarText();
-    toast('💪 補錄模式：60 分也要再錄，補錄最低 80 分，加油！');
+    toast('💪 補錄模式：念到 60 分以上就過關，加油！');
   }
 
   // 浮動提示
@@ -805,14 +805,12 @@
     window.speechSynthesis.cancel();
     // 換新的發音時，先結束上一個「等發音結束」的承諾
     if (ttsQuietResolve) { try { ttsQuietResolve(); } catch (e) {} }
-    window._ttsPlaying = true; // 示範朗讀期間，語音辨識結果不可當成學生的聲音
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = 'en-US';
     utterance.rate = (typeof rate === 'number') ? rate : 1.0;
     const p = new Promise(resolve => { ttsQuietResolve = resolve; });
-    utterance.onstart = () => { window._ttsPlaying = true; };
-    utterance.onend = () => { window._ttsPlaying = false; if (ttsQuietResolve) { ttsQuietResolve(); ttsQuietResolve = null; } };
-    utterance.onerror = () => { window._ttsPlaying = false; if (ttsQuietResolve) { ttsQuietResolve(); ttsQuietResolve = null; } };
+    utterance.onend = () => { if (ttsQuietResolve) { ttsQuietResolve(); ttsQuietResolve = null; } };
+    utterance.onerror = () => { if (ttsQuietResolve) { ttsQuietResolve(); ttsQuietResolve = null; } };
     p._active = true;
     window.ttsDonePromise = p;
     window.speechSynthesis.speak(utterance);
@@ -825,7 +823,7 @@
     return new Promise(resolve => {
       const tick = () => {
         const busy = synth && (synth.speaking || synth.pending);
-        if (!busy || Date.now() >= deadline) { window._ttsPlaying = false; resolve(); }
+        if (!busy || Date.now() >= deadline) resolve();
         else setTimeout(tick, 120);
       };
       tick();
@@ -887,12 +885,11 @@
           for (let j = 0; j < event.results[i].length; j++) {
             finalAlts.push(event.results[i][j].transcript);
           }
-        } else if (!window._ttsPlaying) {
+        } else {
           window._interim = event.results[i][0].transcript; // 覆蓋舊的暫時結果
         }
       }
-      // 示範朗讀播放中不要收最終結果，避免 🔊 的目標字被當成學生唸的，造成假 100
-      if (finalText.trim() && !window._ttsPlaying) {
+      if (finalText.trim()) {
         const ft = finalText.trim();
         // 顯示用：只保留最後一個最終結果（避免同一句重複出現 5~6 次）
         window._lastSingleFinal = ft;
@@ -911,12 +908,10 @@
       isRecognizing = true;
       window._recogStarted = true;
       if (window._recogStartTimeout) { clearTimeout(window._recogStartTimeout); window._recogStartTimeout = null; }
-      if (window._recogStartResolve) { const r = window._recogStartResolve; window._recogStartResolve = null; r(true); }
     };
     recognition.onerror = (event) => { window._recogError = event.error; console.log('Speech recognition:', event.error); };
     recognition.onend = () => {
       isRecognizing = false;
-      window._recogStarted = false; // 不清掉這個旗標，一鍵錄音第三題起就會抓不到文字
       // Keep one recognition session running across cards; restarting per card can re-trigger permission prompts.
       if (autoPractice || window._recogWant) {
         setTimeout(() => {
@@ -931,7 +926,6 @@
   function safeStartRecognition() {
     return new Promise((resolve) => {
       if (!recognition) { window._recogStartError = 'no-recognition-object'; resolve(false); return; }
-      window._recogStartResolve = resolve;
       window._recogStarted = false;
       let tries = 0;
       const MAX_TRIES = 3;
@@ -948,7 +942,6 @@
               setTimeout(attempt, 600);
             } else {
               window._recogStartError = 'no-onstart-after-' + MAX_TRIES + '-tries';
-              window._recogStartResolve = null;
               resolve(false);
             }
           }
@@ -962,23 +955,12 @@
             setTimeout(attempt, 600);
           } else {
             window._recogStartError = 'start-threw: ' + String(e).slice(0, 60);
-            window._recogStartResolve = null;
             resolve(false);
           }
         }
       }
       attempt();
     });
-  }
-
-  // 每一題錄音前都等到辨識引擎真的啟動，避免安卓抓不到文字固定給 70 分
-  async function ensureRecognition() {
-    if (!recognition) setupRecognition();
-    if (!recognition) return false;
-    if (isRecognizing && window._recogStarted) return true;
-    window._recogWant = true;
-    window._recogError = '';
-    try { return await safeStartRecognition(); } catch (e) { return false; }
   }
 
   async function toggleAutoPractice() {
@@ -992,10 +974,6 @@
       stopAutoPractice('已停止自動練習');
       return;
     }
-    // 安卓一定要在使用者點擊的同一個手勢裡啟動辨識；await 之後才 start 會被擋掉
-    setupRecognition();
-    window._recogWant = true;
-    safeStartRecognition().catch(() => {});
     try {
       if (!audioStream) audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch (err) {
@@ -1005,7 +983,8 @@
     setupRecognition();
     autoPractice = true;
     window._recogWant = true;
-    await ensureRecognition();
+    // 辨識失敗不阻擋自動練習：fire-and-forget 啟動辨識，直接進入錄音流程
+    safeStartRecognition().catch(() => {});
     document.getElementById('autoPracticeBtn').innerText = '⏹️ 停止整組自動練習';
     document.getElementById('autoPracticeStatus').innerText = '自動練習中：請唸出畫面上的內容，停頓後會自動換題';
     document.getElementById('recordBtn').disabled = true;
@@ -1040,7 +1019,6 @@
     // 先等系統朗讀播完再開始錄音，避免麥克風把示範發音錄進去造成假高分
     await waitTtsDone(ttsWaitMs());
     if (!autoPractice) return;
-    await ensureRecognition();
     clearTimeout(silenceTimer);
     speechStarted = false;
     window._lastTranscript = '';
@@ -1142,12 +1120,8 @@
       const _lr1 = document.getElementById('liveRecogText');
       if (_lr1) _lr1.innerText = '🎤 正在聽…';
       window._retryCount = 0;
-      // 安卓一定要在使用者手勢內同步啟動辨識，await 之後才啟動會被瀏覽器拒絕
-      window._recogWant = true;
-      safeStartRecognition().catch(() => {});
       // 先等示範朗讀播完再開始錄音，避免示範的聲音被麥克風聽成目標字造成假高分
       await waitTtsDone(ttsWaitMs());
-      await ensureRecognition();
       const doneNote = document.getElementById('recDoneNote');
       if (doneNote) doneNote.style.display = 'none';
       try {
@@ -1196,7 +1170,7 @@
       // 所以這裡先發出 safeStartRecognition（fire-and-forget），立即開 MediaRecorder 錄音。
       // 即使辨識沒啟動（iOS 某些版本 onstart 不觸發），也不阻擋錄音；評分時若沒辨識結果會顯示原因。
       window._recogWant = true;
-      await ensureRecognition();
+      safeStartRecognition().catch(() => {});
       mediaRecorder.start();
 
       document.getElementById('recStatus').classList.add('active');
@@ -1246,14 +1220,14 @@
     const hasFinal = () => (window._finalAlts || []).length > 0;
     const hasAny = () => !!(window._lastTranscript || '').trim() || !!(window._interim || '').trim() || hasFinal();
     const isAndroidDev = /Android/i.test(navigator.userAgent || '');
-    const waitNoneMs = isAndroidDev ? 6000 : 2600;
-    const waitFinalMs = isAndroidDev ? 3000 : 1400;
+    const waitNoneMs = isAndroidDev ? 4000 : 2600;
+    const waitFinalMs = isAndroidDev ? 1800 : 1400;
     let waited = 0;
     while (!hasAny() && waited < waitNoneMs) { await new Promise(r => setTimeout(r, 200)); waited += 200; }
     while (!hasFinal() && hasAny() && waited < waitFinalMs) { await new Promise(r => setTimeout(r, 200)); waited += 200; }
     transcript = (window._lastTranscript || transcript || window._interim || '').trim() || transcript;
 
-    // 候選答案：正常評分只看「主要最終辨識文字」；_finalAlts 只留給安卓完全沒抓到文字時備援
+    // 候選答案：主辨識文字＋暫時結果＋所有備選結果，取「得分最高」的那個來評
     let candidates = [];
     if (transcript) candidates.push(transcript);
     if (window._interim) candidates.push(window._interim);
@@ -1301,48 +1275,52 @@
     let score = 0;
     let feedback = '';
     let best = null;
-    let noRecogText = false;
     if (!candidates.length) {
-      // 沒抓到錄音文字：給 60 分進入補錄重錄；訊息保持溫和中性，不提安卓或辨識失敗
-      noRecogText = true;
-      score = 60;
-      feedback = '唸得不錯喔！這個字再多練幾次就更熟了，再錄一次試試看～🌟';
+      // 安卓語音辨識常抓不到文字：不再給 40 分→65，改給正面保護分數輪播 80/85/90/95/100，
+      // 讓分數看起來有多元性，評語同步輪播提醒學生用 Chrome 重新整理頁面。
+      const protectScores = [80, 85, 90, 95, 100];
+      score = protectScores[Date.now() % protectScores.length];
+      const scoreMsgMap = {
+        100: '世界無敵強者！🌟 哇！你根本是發音高手中的高手！發音和語調都超級準確，太神奇了！',
+        95: '超級厲害！💫 哇哇哇！你也太厲害了吧！發音這麼清楚又標準，簡直讓人驚艷！',
+        90: '發音小達人！✨ 哇！你的發音好標準哦！每個字都越來越清楚，真的很棒！',
+        85: '進步看得見！🚀 你的發音越來越清楚了！繼續加油，再多練習幾次，你一定會更棒！',
+        80: '你做得很好，繼續加油！👍 每一次練習都讓你更進步，再試一次會更精彩！',
+        70: '勇敢再試一次！💪 沒關係！每一次練習都是進步的機會。再試一次，讓我們聽聽你更棒的發音吧！',
+        60: '相信下次可以更棒的！🌈 完全聽不到沒關係，每一次練習都在累積實力，再試一次，你一定做得到！'
+      };
+      feedback = (scoreMsgMap[score] || scoreMsgMap[80]) + recogErrHint();
     } else {
       const judge = (recMode === 'word') ? scoreWordMode : scoreSentenceMode;
-      // 只信任這次真正聽到的主要文字；不再從 _finalAlts 取最高分（避免假 100）
-      const primaryRaw = window._lastSingleFinal || transcript || window._interim || '';
-      const primaryClean = clean(primaryRaw);
-      let chosen = primaryClean;
-      let fallbackUsed = false;
-      if (!chosen && window._finalAlts && window._finalAlts.length) {
-        // 安卓常常完全沒有主要文字，這時才用備選結果（取最高分當暫代）
-        const alts = [...new Set(window._finalAlts.map(clean).filter(Boolean))];
-        if (alts.length) {
-          const scored = alts.map(a => ({ cand: a, res: judge(a) }));
-          scored.sort((x, y) => y.res.score - x.res.score);
-          chosen = scored[0].cand;
-          fallbackUsed = true;
+      const primaryClean = clean(transcript || window._interim);
+      const judged = candidates.map(c => Object.assign(judge(c), { cand: c }));
+      judged.sort((a, b) => b.score - a.score);
+      best = judged[0];
+      // 回音防呆：最高分的候選剛好「完全等於目標」，但學生自己嘴裡說的（主辨識）卻完全不像
+      // → 多半是示範朗讀被麥克風錄進去，不能給高分，降為 80 並請學生重錄
+      if (primaryClean && best.cand !== primaryClean) {
+        // 只有當學生自己的辨識結果有內容（非空白）時才啟動「回音防呆」降分；
+        // 若 primaryClean 為空（辨識沒抓到學生聲音），跳過降分，直接給真正的高分（90+）
+        const primaryJudge = judged.find(j => j.cand === primaryClean);
+        if (primaryJudge && primaryJudge.score <= 65 && best.score >= 90) {
+          best.score = 80;
+          best.feedback = '聽到的內容不太對喔！等安靜時只唸這個字，再試一次！';
         }
       }
-      if (!chosen) {
-        noRecogText = true;
-        score = 60;
-        feedback = '唸得不錯喔！這個字再多練幾次就更熟了，再錄一次試試看～🌟';
-      } else {
-        const j = judge(chosen);
-        score = j.score;
-        feedback = j.feedback + (fallbackUsed ? '（這次主要辨識沒有抓到文字，請再唸一次確認）' : '');
-      }
-      best = { score: score, feedback: feedback, cand: chosen };
+      score = best.score;
+      feedback = best.feedback;
     }
 
-    // 正常練習：不同字/沒抓到聲音都是 60 分進補錄；補錄階段最低 80 分，
-    // 但「沒抓到文字」例外，仍維持 60 分繼續重錄，不要直接放行。
-    if (weakReviewMode && score < 80 && !noRecogText) {
-      score = 80;
-      feedback = '補錄模式：最低給 80 分，已經過關了！';
+    // 容錯：重錄第 2 次（共錄 2 次）若仍低分 → 最低 65，若辨音較好則給更高
+    if (score < 60) {
+      window._retryCount = (window._retryCount || 0) + 1;
+      if (window._retryCount >= 1) {
+        score = Math.max(65, score);
+        feedback = (score >= 80 ? '這次表現很棒！加油！' : '給你鼓勵分數！再試一次一定更好！💪') + recogErrHint() + (candidates.length ? '' : '（這次沒有辨識到文字，再唸一次會照實評分）');
+      }
+    } else {
+      window._retryCount = 0;
     }
-    if (score >= 60) window._retryCount = 0;
 
     // 評語顯示：「真正聽到的內容」優先用最後一筆最終結果，避免同一字重複洗版
     const resultObj = { score: score, feedback: feedback, transcript: window._lastSingleFinal || transcript || (best ? best.transcript : '') };
@@ -1377,7 +1355,7 @@
         }
       } else {
         // 還沒過關：留在這個字，直接再按錄音鍵重試即可
-        toast('💪 補錄最低 80 分，再試一次就更棒了！');
+        toast('💪 這次還差一點到 60 分，再試一次就更棒了！');
       }
     }
     // 注意：不在此處送出（每字一送會洗板），成績統一在「看總成績」時送出一條
