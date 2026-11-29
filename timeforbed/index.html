@@ -423,7 +423,7 @@
   const TOPIC = 'timeforbed-基礎';
 
   // ---------- 版本標記（用來分辨新舊版，避免瀏覽器快取舊版造成行為不一致）----------
-  const APP_VER = 'V1145';
+  const APP_VER = 'V1146';
   // 偵測 App 內建瀏覽器（LINE/Facebook/Instagram/微信/Android WebView）：這些環境封鎖麥克風，必須改用 Chrome
   window._INAPP_BROWSER = (function () {
     const ua = navigator.userAgent || '';
@@ -1146,11 +1146,52 @@
         audioPreview.src = audioUrl;
         document.getElementById('playbackBox').style.display = 'block';
 
-        // 停止辨識後、先等最終確認結果送達（最多 700ms）再評分，
-        // 避免搶跑還沒錄就出分數、也避免評到上一題的舊單字
+        // 先停掉剛才啟動的辨識（安卓上它同時也聽不到，因為錄音佔住麥克風）
         if (recognition && isRecognizing) { try { recognition.stop(); } catch (e) {} }
         isRecognizing = false;
-        await new Promise(r => setTimeout(r, 700));
+        window._recogWant = false;
+
+        const isAndroidDev = /Android/i.test(navigator.userAgent || '');
+        if (isAndroidDev) {
+          // 放開錄音用的麥克風，讓語音辨識可以單獨聽第二次
+          try { if (audioStream) { audioStream.getTracks().forEach(t => t.stop()); audioStream = null; } } catch (e) {}
+          try { if (audioContext) { audioContext.close().catch(() => {}); audioContext = null; } } catch (e) {}
+          await new Promise(r => setTimeout(r, 300));
+
+          // 第一次的結果全部清掉，評分只用第二次唸的內容
+          window._lastTranscript = '';
+          window._interim = '';
+          window._finalAlts = [];
+          window._lastSingleFinal = '';
+          window._lastAppendedFinal = '';
+          window._recogError = '';
+          const noteEl0 = document.getElementById('recDoneNote');
+          if (noteEl0) {
+            noteEl0.innerText = '✅ 錄音完成！請再唸一次同一個字，讓我聽清楚～🌟';
+            noteEl0.style.display = 'block';
+          }
+          const liveEl0 = document.getElementById('liveRecogText');
+          if (liveEl0) liveEl0.innerText = '🎤 請再唸一次…';
+
+          setupRecognition();
+          window._recogWant = true;
+          await safeStartRecognition();
+
+          // 等第二次的辨識文字（最多 3.5 秒），有暫時結果再等最終版（最多 1.6 秒）
+          let waited = 0;
+          const hasText = () => !!(window._lastTranscript || '').trim() || !!(window._interim || '').trim() || (window._finalAlts || []).length > 0;
+          while (!hasText() && waited < 3500) { await new Promise(r => setTimeout(r, 200)); waited += 200; }
+          waited = 0;
+          while (!((window._finalAlts || []).length > 0) && hasText() && waited < 1600) { await new Promise(r => setTimeout(r, 200)); waited += 200; }
+
+          try { if (recognition && isRecognizing) recognition.stop(); } catch (e) {}
+          isRecognizing = false;
+          window._recogWant = false;
+          await new Promise(r => setTimeout(r, 250));
+          if (liveEl0) liveEl0.innerText = '🎧 已聽到第二次，正在評分…';
+        } else {
+          await new Promise(r => setTimeout(r, 700));
+        }
         await evaluateSpeech(window._lastTranscript || window._interim || '');
         // 明確告知錄音結束＋下一步要做什麼（依補錄進度給正確的按鈕名稱）
         const noteEl = document.getElementById('recDoneNote');
@@ -1238,7 +1279,8 @@
       const sClean = s.toLowerCase().replace(/[^a-z]/g, '').trim();
       const tClean = target.toLowerCase().replace(/[^a-z]/g, '').trim();
       const sharedChars = new Set(sClean).size > 0 ? [...new Set(sClean)].filter(c => tClean.includes(c)).length : 0;
-      if (sharedChars === 0 && Math.abs(sClean.length - tClean.length) > 2) return { score: 60, feedback: '此單字不夠熟悉，請再多多練習哦！' };
+      const sharedRatio = sharedChars / (new Set(tClean).size || 1);
+      if (sharedRatio < 0.5 || (sharedChars === 0 && Math.abs(sClean.length - tClean.length) > 2)) return { score: 60, feedback: '此單字不夠熟悉，請再多多練習哦！' };
       const sim = strSimilarity(s, target);
       const contains = s.includes(target) || target.includes(s);
       const targetTokens = target.split(/\s+/).filter(Boolean);
@@ -1250,14 +1292,14 @@
       if (contains) {
         // 有包含目標字但旁邊還有別的字 → 可能是回音/雜音混進來，不能給高分
         if (spokenTokens.length <= targetTokens.length + 1) return { score: 80, feedback: '聽到的內容不太對喔！等安靜時只唸這一個字，再試一次！' };
-        return { score: 55, feedback: '偵測到旁邊有雜音喔！等安靜的時候只唸這個字，再試一次！' };
+        return { score: 70, feedback: '有點雜音混進來了，再多練幾次就更清楚了！' };
       }
       if (sim >= 0.88) return { score: 95, feedback: '非常接近！再多練幾次會更流暢！' };
       if (sim >= 0.75) return { score: 85, feedback: '接近了！再注意開頭的音就更完美！' };
       if (sim >= 0.6) return { score: 80, feedback: '已經很像了！再聽 🔊 練一次！' };
       if (sim >= 0.45) return { score: 75, feedback: '有大部分像喔！再跟著念一次！' };
-      if (sim >= 0.3) return { score: 60, feedback: '此單字不夠熟悉，請再多多練習哦！' };
-      return { score: 60, feedback: '此單字不夠熟悉，請再多多練習哦！' };
+      if (sim >= 0.3) return { score: 70, feedback: '有點像了！再跟著念一次就更熟了！' };
+      return { score: 70, feedback: '再多練幾次就更熟了，加油！' };
     };
     const scoreSentenceMode = (s) => {
       const targetWords = target.split(/\s+/).filter(Boolean);
@@ -1265,11 +1307,15 @@
       const contained = s.includes(target) || target.includes(s);
       const hit = targetWords.filter(tw => spokenWords.includes(tw)).length;
       const ratio = Math.max(targetWords.length ? hit / targetWords.length : 0, contained ? 0.85 : 0);
+      const sLetters = s.toLowerCase().replace(/[^a-z]/g, '');
+      const tLetters = target.toLowerCase().replace(/[^a-z]/g, '');
+      const sShared = [...new Set(sLetters)].filter(c => tLetters.includes(c)).length;
+      if (sShared / (new Set(tLetters).size || 1) < 0.4) return { score: 60, feedback: '此單字不夠熟悉，請再多多練習哦！' };
       if (ratio >= 0.99) return { score: 100, feedback: '完美！整句都唸對了，太棒了！🌟' };
       if (ratio >= 0.85) return { score: 90, feedback: '很棒！就是它了，多練幾次可以更流暢！' };
       if (ratio >= 0.6) return { score: 80, feedback: `整句唸對了約 ${Math.round(ratio * 100)}%，有幾個字要再加強！` };
-      if (ratio >= 0.4) return { score: 55, feedback: `唸對了約 ${Math.round(ratio * 100)}%，先聽 🔊 發音再跟著念一次吧！` };
-      return { score: 45, feedback: '這句差滿多的喔！先按 🔊 朗讀聽清楚，一句一句慢慢跟著念！' };
+      if (ratio >= 0.4) return { score: 70, feedback: `唸對了約 ${Math.round(ratio * 100)}%，先聽 🔊 發音再跟著念一次吧！` };
+      return { score: 70, feedback: '這句再多練幾次就會更順喔！先按 🔊 朗讀聽清楚，一句一句慢慢跟著念！' };
     };
 
     let score = 0;
@@ -1302,9 +1348,10 @@
         // 只有當學生自己的辨識結果有內容（非空白）時才啟動「回音防呆」降分；
         // 若 primaryClean 為空（辨識沒抓到學生聲音），跳過降分，直接給真正的高分（90+）
         const primaryJudge = judged.find(j => j.cand === primaryClean);
-        if (primaryJudge && primaryJudge.score <= 65 && best.score >= 90) {
-          best.score = 80;
-          best.feedback = '聽到的內容不太對喔！等安靜時只唸這個字，再試一次！';
+        if (primaryJudge && primaryJudge.score <= 65 && best.score >= 80) {
+          // 學生明明唸別的字，即使備選結果剛好命中目標，也不能給高分
+          best.score = 60;
+          best.feedback = '此單字不夠熟悉，請再多多練習哦！';
         }
       }
       score = best.score;
