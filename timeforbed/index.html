@@ -423,7 +423,7 @@
   const TOPIC = 'timeforbed-基礎';
 
   // ---------- 版本標記（用來分辨新舊版，避免瀏覽器快取舊版造成行為不一致）----------
-  const APP_VER = 'V1137';
+  const APP_VER = 'V1140';
   // 偵測 App 內建瀏覽器（LINE/Facebook/Instagram/微信/Android WebView）：這些環境封鎖麥克風，必須改用 Chrome
   window._INAPP_BROWSER = (function () {
     const ua = navigator.userAgent || '';
@@ -911,6 +911,7 @@
       isRecognizing = true;
       window._recogStarted = true;
       if (window._recogStartTimeout) { clearTimeout(window._recogStartTimeout); window._recogStartTimeout = null; }
+      if (window._recogStartResolve) { const r = window._recogStartResolve; window._recogStartResolve = null; r(true); }
     };
     recognition.onerror = (event) => { window._recogError = event.error; console.log('Speech recognition:', event.error); };
     recognition.onend = () => {
@@ -930,6 +931,7 @@
   function safeStartRecognition() {
     return new Promise((resolve) => {
       if (!recognition) { window._recogStartError = 'no-recognition-object'; resolve(false); return; }
+      window._recogStartResolve = resolve;
       window._recogStarted = false;
       let tries = 0;
       const MAX_TRIES = 3;
@@ -946,6 +948,7 @@
               setTimeout(attempt, 600);
             } else {
               window._recogStartError = 'no-onstart-after-' + MAX_TRIES + '-tries';
+              window._recogStartResolve = null;
               resolve(false);
             }
           }
@@ -959,12 +962,23 @@
             setTimeout(attempt, 600);
           } else {
             window._recogStartError = 'start-threw: ' + String(e).slice(0, 60);
+            window._recogStartResolve = null;
             resolve(false);
           }
         }
       }
       attempt();
     });
+  }
+
+  // 每一題錄音前都等到辨識引擎真的啟動，避免安卓抓不到文字固定給 70 分
+  async function ensureRecognition() {
+    if (!recognition) setupRecognition();
+    if (!recognition) return false;
+    if (isRecognizing && window._recogStarted) return true;
+    window._recogWant = true;
+    window._recogError = '';
+    try { return await safeStartRecognition(); } catch (e) { return false; }
   }
 
   async function toggleAutoPractice() {
@@ -978,6 +992,10 @@
       stopAutoPractice('已停止自動練習');
       return;
     }
+    // 安卓一定要在使用者點擊的同一個手勢裡啟動辨識；await 之後才 start 會被擋掉
+    setupRecognition();
+    window._recogWant = true;
+    safeStartRecognition().catch(() => {});
     try {
       if (!audioStream) audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch (err) {
@@ -987,8 +1005,7 @@
     setupRecognition();
     autoPractice = true;
     window._recogWant = true;
-    // 辨識失敗不阻擋自動練習：fire-and-forget 啟動辨識，直接進入錄音流程
-    safeStartRecognition().catch(() => {});
+    await ensureRecognition();
     document.getElementById('autoPracticeBtn').innerText = '⏹️ 停止整組自動練習';
     document.getElementById('autoPracticeStatus').innerText = '自動練習中：請唸出畫面上的內容，停頓後會自動換題';
     document.getElementById('recordBtn').disabled = true;
@@ -1023,6 +1040,7 @@
     // 先等系統朗讀播完再開始錄音，避免麥克風把示範發音錄進去造成假高分
     await waitTtsDone(ttsWaitMs());
     if (!autoPractice) return;
+    await ensureRecognition();
     clearTimeout(silenceTimer);
     speechStarted = false;
     window._lastTranscript = '';
@@ -1124,8 +1142,12 @@
       const _lr1 = document.getElementById('liveRecogText');
       if (_lr1) _lr1.innerText = '🎤 正在聽…';
       window._retryCount = 0;
+      // 安卓一定要在使用者手勢內同步啟動辨識，await 之後才啟動會被瀏覽器拒絕
+      window._recogWant = true;
+      safeStartRecognition().catch(() => {});
       // 先等示範朗讀播完再開始錄音，避免示範的聲音被麥克風聽成目標字造成假高分
       await waitTtsDone(ttsWaitMs());
+      await ensureRecognition();
       const doneNote = document.getElementById('recDoneNote');
       if (doneNote) doneNote.style.display = 'none';
       try {
@@ -1174,7 +1196,7 @@
       // 所以這裡先發出 safeStartRecognition（fire-and-forget），立即開 MediaRecorder 錄音。
       // 即使辨識沒啟動（iOS 某些版本 onstart 不觸發），也不阻擋錄音；評分時若沒辨識結果會顯示原因。
       window._recogWant = true;
-      safeStartRecognition().catch(() => {});
+      await ensureRecognition();
       mediaRecorder.start();
 
       document.getElementById('recStatus').classList.add('active');
@@ -1224,8 +1246,8 @@
     const hasFinal = () => (window._finalAlts || []).length > 0;
     const hasAny = () => !!(window._lastTranscript || '').trim() || !!(window._interim || '').trim() || hasFinal();
     const isAndroidDev = /Android/i.test(navigator.userAgent || '');
-    const waitNoneMs = isAndroidDev ? 4000 : 2600;
-    const waitFinalMs = isAndroidDev ? 1800 : 1400;
+    const waitNoneMs = isAndroidDev ? 6000 : 2600;
+    const waitFinalMs = isAndroidDev ? 3000 : 1400;
     let waited = 0;
     while (!hasAny() && waited < waitNoneMs) { await new Promise(r => setTimeout(r, 200)); waited += 200; }
     while (!hasFinal() && hasAny() && waited < waitFinalMs) { await new Promise(r => setTimeout(r, 200)); waited += 200; }
