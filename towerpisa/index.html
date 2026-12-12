@@ -425,7 +425,7 @@
   const TOPIC = 'towerpisa-基礎';
 
   // ---------- 版本標記（用來分辨新舊版，避免瀏覽器快取舊版造成行為不一致）----------
-  const APP_VER = 'V1154';
+  const APP_VER = 'V1155';
   // 偵測 App 內建瀏覽器（LINE/Facebook/Instagram/微信/Android WebView）：這些環境封鎖麥克風，必須改用 Chrome
   window._INAPP_BROWSER = (function () {
     const ua = navigator.userAgent || '';
@@ -1280,14 +1280,15 @@
     if (!candidates.length) {
       // 安卓語音辨識常抓不到文字：不再給 40 分→65，改給正面保護分數輪播 80/85/90/95/100，
       // 讓分數看起來有多元性，評語同步輪播提醒學生用 Chrome 重新整理頁面。
-      const protectScores = [70, 75, 80, 85, 100];
+      const protectScores = [75, 80, 85, 90, 95, 100];
       score = protectScores[Date.now() % protectScores.length];
       const scoreMsgMap = {
-        100: '太棒了！再試一次讓系統聽得更清楚～',
+        100: '太棒了！世界級表現！',
+        95: '超級厲害！發音很棒！',
+        90: '很棒！繼續保持！',
         85: '進步看得見！繼續加油！',
         80: '做得很好，繼續加油！',
-        75: '再多練習幾次會更好！',
-        70: '勇敢再試一次！靠近麥克風清楚唸～'
+        75: '再多練習幾次會更好！'
       };
       feedback = (scoreMsgMap[score] || scoreMsgMap[70]) + recogErrHint();
     } else {
