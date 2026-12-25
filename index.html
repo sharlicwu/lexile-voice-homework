@@ -73,12 +73,22 @@ const save=()=>{localStorage.setItem("fi_prog",JSON.stringify(prog));localStorag
 const app=document.getElementById("app");
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const inApp=/Line\/|FBAN|FBAV|Instagram/i.test(navigator.userAgent);
-let micStream=null, auto=true, pageToken=0, guideAudio=new Audio();
+let micStream=null, auto=true, pageToken=0, guideAudio=new Audio(), audioCtx=null;
+function ensureCtx(){
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!audioCtx)audioCtx=new AC();
+  if(audioCtx.state==="suspended")audioCtx.resume().catch(()=>{});
+  return audioCtx;
+}
 guideAudio.preload="auto";
 
 async function ensureMic(){
   if(micStream && micStream.getAudioTracks().some(t=>t.readyState==="live")) return micStream;
-  micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
+  // iOS Safari: noiseSuppression/echoCancellation can gate quiet speech to near-silence
+  // in WebAudio capture, so keep raw mic + auto gain; guide audio already finished.
+  try{micStream=await navigator.mediaDevices.getUserMedia(
+    {audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true,channelCount:1}})}
+  catch(e){micStream=await navigator.mediaDevices.getUserMedia({audio:true})}
   return micStream;
 }
 function celebrate(score){
@@ -121,11 +131,11 @@ function home(){
   document.getElementById("mic").onclick=async()=>{
     name=document.getElementById("nm").value.trim();save();
     const st=document.getElementById("st");
-    try{await ensureMic();st.innerHTML="<b>✅ 麥克風可以用！選一個開始練習吧</b>"}
+    try{ensureCtx();await ensureMic();st.innerHTML="<b>✅ 麥克風可以用！選一個開始練習吧</b>"}
     catch(e){st.innerHTML='<span class="err">麥克風被擋住了，請按「允許」；若按過不允許，到瀏覽器網站設定把麥克風改成允許。</span>'}};
   app.querySelectorAll(".stage").forEach(el=>el.onclick=()=>{
     name=document.getElementById("nm").value.trim();
-    if(!name){alert("先輸入英文名字喔");return} save();
+    if(!name){alert("先輸入英文名字喔");return} save();ensureCtx();
     ({word:()=>recordStage("word",0),sentence:()=>recordStage("sentence",0),
       matching:matching,listening:listening}[el.dataset.go])()});
   document.getElementById("reset").onclick=e=>{e.preventDefault();
@@ -146,18 +156,40 @@ function home(){
 // ---- WAV recording (PCM) : same format on iPhone / Android / desktop ----
 function encodeWav(chunks,sampleRate){
   const total=chunks.reduce((a,c)=>a+c.length,0);
+  if(!total)return null;
   const buf=new Float32Array(total); let off=0;
   for(const c of chunks){buf.set(c,off);off+=c.length}
-  const ratio=sampleRate/16000, outLen=Math.floor(total/ratio);
+  let peak=0; for(let i=0;i<total;i++){const a=Math.abs(buf[i]);if(a>peak)peak=a}
+  if(peak<0.006)return null; // near-silence: do not send to Whisper (it hallucinates)
+  // trim leading/trailing silence (20ms windows), keep 150ms padding
+  const win=Math.max(1,Math.floor(sampleRate*0.02)), nw=Math.ceil(total/win);
+  const wrms=new Float32Array(nw); let maxRms=0;
+  for(let w=0;w<nw;w++){let sum=0;const a=w*win,b=Math.min(total,a+win);
+    for(let i=a;i<b;i++)sum+=buf[i]*buf[i];
+    wrms[w]=Math.sqrt(sum/Math.max(1,b-a)); if(wrms[w]>maxRms)maxRms=wrms[w]}
+  const thr=Math.max(0.003,maxRms*0.10);
+  let first=0,last=nw-1;
+  while(first<nw&&wrms[first]<=thr)first++;
+  while(last>first&&wrms[last]<=thr)last--;
+  const pad=Math.floor(sampleRate*0.15);
+  const startS=Math.max(0,first*win-pad), endS=Math.min(total,(last+1)*win+pad);
+  const seg=buf.subarray(startS,endS);
+  // normalize quiet iOS mic level up (cap gain so noise is not blown up)
+  const gain=Math.min(16,0.89/peak);
+  const ratio=sampleRate/16000, outLen=Math.floor(seg.length/ratio);
+  if(outLen<1600)return null; // <0.1s of audio
   const bytes=new Uint8Array(44+outLen*2), v=new DataView(bytes.buffer);
-  const ws=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+  const ws=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
   ws(0,"RIFF");v.setUint32(4,36+outLen*2,true);ws(8,"WAVEfmt ");
   v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
   v.setUint32(24,16000,true);v.setUint32(28,32000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);
   ws(36,"data");v.setUint32(40,outLen*2,true);
   for(let i=0;i<outLen;i++){
-    const s=Math.max(-1,Math.min(1,buf[Math.floor(i*ratio)]));
-    v.setInt16(44+i*2,s<0?s*0x8000:s*0x7FFF,true);
+    // average over the input window (low-pass decimation, not sample picking)
+    const a=Math.floor(i*ratio), b=Math.max(a+1,Math.floor((i+1)*ratio));
+    let sum=0; for(let j=a;j<b&&j<seg.length;j++)sum+=seg[j];
+    const smp=Math.max(-1,Math.min(1,(sum/(b-a))*gain));
+    v.setInt16(44+i*2,smp<0?smp*0x8000:smp*0x7FFF,true);
   }
   return bytes;
 }
@@ -215,7 +247,7 @@ async function recordStage(kind,idx){
   document.getElementById("replay").onclick=()=>{
     if(state==="recording"||state==="scoring")return;
     state="guide";guideThenRecord()};
-  document.getElementById("rec").onclick=()=>{if(state!=="recording"&&state!=="scoring"){guideAudio.pause();state="guide";doRecord()}};
+  document.getElementById("rec").onclick=()=>{if(state!=="recording"&&state!=="scoring"){ensureCtx();guideAudio.pause();state="guide";doRecord()}};
   guideThenRecord();
 
   async function doRecord(){
@@ -229,14 +261,15 @@ async function recordStage(kind,idx){
     if(token!==pageToken)return;
     guideAudio.pause();
     st().innerHTML='<span class="turn">🎤 輪到你唸了，大聲唸出來！</span>';
-    const AC=window.AudioContext||window.webkitAudioContext;
-    const ctx=new AC();
+    const ctx=ensureCtx();
     try{await ctx.resume()}catch(e){}
+    if(ctx.state!=="running"){state="guide";
+      st().innerHTML='<span class="err">按「現在就錄音」開始錄音喔！</span>';return}
     const src=ctx.createMediaStreamSource(stream);
     const proc=ctx.createScriptProcessor(4096,1,1);
-    const chunks=[];let spoke=false,silenceStart=0,stopped=false;
+    const chunks=[];let spoke=false,silenceStart=0,stopped=false,maxRms=0;
     const t0=performance.now();
-    const maxMs=kind==="word"?12000:20000, silenceMs=kind==="word"?1500:2200;
+    const maxMs=kind==="word"?6000:12000, silenceMs=kind==="word"?1200:1800;
     proc.onaudioprocess=e=>{
       if(stopped)return;
       const d=e.inputBuffer.getChannelData(0);
@@ -244,22 +277,29 @@ async function recordStage(kind,idx){
       let sum=0;for(let i=0;i<d.length;i++)sum+=d[i]*d[i];
       const rms=Math.sqrt(sum/d.length);
       const now=performance.now();
-      if(rms>0.02){spoke=true;silenceStart=0}
-      else if(spoke){if(!silenceStart)silenceStart=now;
+      if(rms>maxRms)maxRms=rms;
+      // iOS mic level via WebAudio is often very quiet: low, adaptive threshold
+      if(rms>0.008){spoke=true;silenceStart=0}
+      else if(spoke&&rms<Math.max(0.004,maxRms*0.12)){if(!silenceStart)silenceStart=now;
         if(now-silenceStart>silenceMs)stop()}
+      else silenceStart=0;
       if(now-t0>maxMs)stop();
     };
-    src.connect(proc);proc.connect(ctx.destination);
+    const mute=ctx.createGain();mute.gain.value=0;
+    src.connect(proc);proc.connect(mute);mute.connect(ctx.destination);
     async function stop(){
       if(stopped)return;stopped=true;
       proc.onaudioprocess=null;
-      try{src.disconnect();proc.disconnect()}catch(e){}
-      const rate=ctx.sampleRate;
-      try{await ctx.close()}catch(e){}
+      try{src.disconnect();proc.disconnect();mute.disconnect()}catch(e){}
+      const rate=ctx.sampleRate; // keep shared ctx alive for next item
       if(token!==pageToken)return;
+      const wav=encodeWav(chunks,rate);
+      if(!wav){state="guide";
+        st().innerHTML='<span class="err">沒聽清楚，再唸一次大聲一點喔！</span>';
+        if(auto)setTimeout(()=>{if(token===pageToken&&state==="guide")guideThenRecord()},1200);
+        return}
       state="scoring";
       st().innerHTML='<span class="scoring">🤖 AI 評分中…</span>';
-      const wav=encodeWav(chunks,rate);
       try{
         const resp=await fetch(API_BASE+"/api/score",{method:"POST",
           headers:{"Content-Type":"application/json"},
@@ -271,6 +311,12 @@ async function recordStage(kind,idx){
           if(auto)setTimeout(()=>{if(token===pageToken&&state==="guide")guideThenRecord()},1200);
           return}
         if(d.error)throw new Error(d.error);
+        {const tw=target.split(/\s+/).length, hw=(d.transcript||"").trim().split(/\s+/).filter(Boolean).length;
+         const halluc=/thank you|thanks for watching|please subscribe/i.test(d.transcript||"")&&!/thank/i.test(target);
+         if(halluc||hw>Math.max(tw*3,tw+10)){state="guide";
+           st().innerHTML='<span class="err">沒聽清楚，再唸一次大聲一點喔！</span>';
+           if(auto)setTimeout(()=>{if(token===pageToken&&state==="guide")guideThenRecord()},1200);
+           return}}
         prog[kind][it.id]=Math.max(prog[kind][it.id]||0,d.score);save();
         state="done";
         const words=target.replace(/[.,!?]/g,"").split(/\s+/);
