@@ -144,29 +144,49 @@ function home(){
   document.getElementById("reset").onclick=e=>{e.preventDefault();
     if(confirm("換一位學生？進度會清除")){name="";prog={"word":{},"sentence":{},"matching":0,"listening":0,"last":""};save();home()}};
   document.getElementById("teacher").onclick=async()=>{
-    // Password once per device for 12 hours: localStorage is shared across
-    // tabs and both reader pages (sessionStorage is per-tab, so switching
-    // tab/page asked again). Reused for scores, playback and CSV.
-    const savedKey=localStorage.getItem("teacherKey"),
-          savedAt=+localStorage.getItem("teacherKeyAt")||0;
-    let key=(savedKey&&Date.now()-savedAt<12*3600*1000)?savedKey:prompt("老師密碼");
-    if(!key)return;
-    let r;
-    try{r=await fetch(API_BASE+"/api/teacher?key="+encodeURIComponent(key))}
-    catch(e){alert("連不上成績後台，請檢查網路再試一次");return}
-    if(r.status===403){localStorage.removeItem("teacherKey");localStorage.removeItem("teacherKeyAt");
-      key=prompt("密碼不對，請再輸入老師密碼"); if(!key)return;
-      r=await fetch(API_BASE+"/api/teacher?key="+encodeURIComponent(key));
-      if(!r.ok){alert("密碼不對");return}}
-    else if(!r.ok){alert("連不上成績後台，請檢查網路再試一次");return}
-    localStorage.setItem("teacherKey",key);localStorage.setItem("teacherKeyAt",Date.now());
-    const d=await r.json(); pageToken++;
-    app.innerHTML=`<h1>老師看成績</h1><p style="text-align:center"><button class="pale" onclick="home()">🏠 首頁</button>
-    <a href="${API_BASE}/api/teacher.csv?key=${encodeURIComponent(key)}"><button class="secondary">下載 CSV</button></a></p>`+
-    d.attempts.map(a=>`<div class="card wide" style="text-align:left"><b>${esc(a.name)}</b> ${esc(a.kind)}
-      ${esc(a.target||"")} <b>${a.score??""} 分</b><br><small>${new Date(a.ts*1000).toLocaleString()}
-      AI 聽到：${esc(a.transcript||"")} ${esc(a.detail||"")}</small>
-      ${a.audioFile?`<br><audio controls src="${API_BASE}/api/audio?file=${encodeURIComponent(a.audioFile)}&key=${encodeURIComponent(key)}"></audio>`:""}</div>`).join("")};
+    // Guard: ignore double clicks while loading. Fetch + rendering many
+    // attempts (each with an <audio>) can take a while; without feedback
+    // it looked like nothing happened, so a second click prompted again.
+    if(window.__teacherBusy)return;
+    window.__teacherBusy=true;
+    const btn=document.getElementById("teacher");
+    const setLoading=on=>{ if(!btn||!btn.isConnected)return;
+      btn.disabled=on; btn.textContent=on?"⏳ 載入成績中，請稍等…":"👩‍🏫 老師看成績"; };
+    try{
+      // Password once per device for 12 hours: localStorage is shared across
+      // tabs and both reader pages. Reused for scores, playback and CSV.
+      const savedKey=localStorage.getItem("teacherKey"),
+            savedAt=+localStorage.getItem("teacherKeyAt")||0;
+      const haveSaved=!!(savedKey&&Date.now()-savedAt<12*3600*1000);
+      let key=haveSaved?savedKey:prompt("老師密碼");
+      if(!key)return;
+      setLoading(true);
+      const load=k=>fetch(API_BASE+"/api/teacher?key="+encodeURIComponent(k));
+      let r;
+      try{r=await load(key)}
+      catch(e){alert("連不上成績後台，請檢查網路再試一次");return}
+      if(r.status===403){
+        localStorage.removeItem("teacherKey");localStorage.removeItem("teacherKeyAt");
+        setLoading(false);
+        key=prompt(haveSaved?"之前存的密碼已失效，請輸入老師密碼":"密碼不對，請再輸入老師密碼");
+        if(!key)return;
+        setLoading(true);
+        try{r=await load(key)}catch(e){alert("連不上成績後台，請檢查網路再試一次");return}
+        if(!r.ok){alert("密碼不對，請確認後再試一次");return}
+      }
+      else if(!r.ok){alert("連不上成績後台，請檢查網路再試一次");return}
+      localStorage.setItem("teacherKey",key);localStorage.setItem("teacherKeyAt",Date.now());
+      const d=await r.json(); pageToken++;
+      const all=d.attempts||[], shown=all.slice(0,200);
+      app.innerHTML=`<h1>老師看成績</h1><p style="text-align:center"><button class="pale" onclick="home()">🏠 首頁</button>
+      <a href="${API_BASE}/api/teacher.csv?key=${encodeURIComponent(key)}"><button class="secondary">下載 CSV</button></a></p>
+      <p class="note">共 ${all.length} 筆${all.length>shown.length?`，先顯示最新 ${shown.length} 筆，全部請下載 CSV`:""}</p>`+
+      shown.map(a=>`<div class="card wide" style="text-align:left"><b>${esc(a.name)}</b> ${esc(a.kind)}
+        ${esc(a.target||"")} <b>${a.score??""} 分</b><br><small>${new Date(a.ts*1000).toLocaleString()}
+        AI 聽到：${esc(a.transcript||"")} ${esc(a.detail||"")}</small>
+        ${a.audioFile?`<br><audio controls preload="none" src="${API_BASE}/api/audio?file=${encodeURIComponent(a.audioFile)}&key=${encodeURIComponent(key)}"></audio>`:""}</div>`).join("");
+    }finally{ window.__teacherBusy=false; setLoading(false); }
+  };
 }
 
 // ---- WAV recording (PCM) : same format on iPhone / Android / desktop ----
