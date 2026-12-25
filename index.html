@@ -142,9 +142,15 @@ function home(){
   document.getElementById("reset").onclick=e=>{e.preventDefault();
     if(confirm("換一位學生？進度會清除")){name="";prog={"word":{},"sentence":{},"matching":0,"listening":0,"last":""};save();home()}};
   document.getElementById("teacher").onclick=async()=>{
-    const key=prompt("老師密碼"); if(!key)return;
-    const r=await fetch(API_BASE+"/api/teacher?key="+encodeURIComponent(key));
-    if(!r.ok){alert("密碼不對");return}
+    // Password once per tab/session: shared by Food Idioms + Tornado (same origin),
+    // reused for scores, playback and CSV; cleared when the tab closes.
+    let key=sessionStorage.getItem("teacherKey")||prompt("老師密碼"); if(!key)return;
+    let r=await fetch(API_BASE+"/api/teacher?key="+encodeURIComponent(key));
+    if(!r.ok){sessionStorage.removeItem("teacherKey");
+      key=prompt("密碼不對，請再輸入老師密碼"); if(!key)return;
+      r=await fetch(API_BASE+"/api/teacher?key="+encodeURIComponent(key));
+      if(!r.ok){alert("密碼不對");return}}
+    sessionStorage.setItem("teacherKey",key);
     const d=await r.json(); pageToken++;
     app.innerHTML=`<h1>老師看成績</h1><p style="text-align:center"><button class="pale" onclick="home()">🏠 首頁</button>
     <a href="${API_BASE}/api/teacher.csv?key=${encodeURIComponent(key)}"><button class="secondary">下載 CSV</button></a></p>`+
