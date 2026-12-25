@@ -1,52 +1,273 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>藍思閱讀 · 單字卡語音作業</title>
-    <style>
-        :root { --primary: #1a73e8; --primary-dark: #0d47a1; --bg: #eef2f6; --card-bg: #ffffff; --text-dark: #1f2937; --text-muted: #6b7280; }
-        * { box-sizing: border-box; }
-        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Microsoft JhengHei", sans-serif; background-color: var(--bg); color: var(--text-dark); margin: 0; padding: 40px 16px; min-height: 100vh; display: flex; align-items: center; justify-content: center; }
-        .box { width: 100%; max-width: 720px; background: var(--card-bg); border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); padding: 34px 36px; text-align: center; }
-        .badge { display: inline-block; background: #dbeafe; color: #1e40af; font-size: 14px; font-weight: 700; padding: 6px 16px; border-radius: 20px; border: 1px solid #bfdbfe; letter-spacing: 0.5px; }
-        h1 { font-size: 26px; color: var(--primary-dark); font-weight: 800; margin: 16px 0 6px; line-height: 1.3; }
-        .sub { font-size: 15px; color: var(--text-muted); margin-bottom: 24px; }
-        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; text-align: left; }
-        a.card { display: block; background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 16px; padding: 16px 18px; text-decoration: none; color: var(--text-dark); transition: 0.2s; }
-        a.card:hover { border-color: var(--primary); background: #e8f0fe; transform: translateY(-3px); }
-        .emoji { font-size: 30px; }
-        .name { font-size: 18px; font-weight: 800; color: var(--primary-dark); margin: 6px 0 4px; }
-        .meta { font-size: 13px; color: var(--text-muted); }
-        .go { font-size: 13px; font-weight: 700; color: var(--primary); margin-top: 8px; }
-        .tip { margin-top: 24px; font-size: 13px; color: var(--text-muted); line-height: 1.6; border-top: 1px solid #f3f4f6; padding-top: 16px; }
-    </style>
-</head>
-<body>
-    <div class="box">
-        <span class="badge">📚 藍思閱讀 · 語音作業</span>
-        <h1>單字卡朗讀與雲端自動上傳</h1>
-        <div class="sub">請選擇單元開始：聽力練習 🎧 ／ 錄音作業 🎤 ／ 單字測驗 📝</div>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Food Idioms 單字錄音練習</title>
+<style>
+*{box-sizing:border-box}body{font-family:system-ui,"Noto Sans TC",sans-serif;margin:0;background:#fff7e8;color:#333}
+.wrap{max-width:720px;margin:auto;padding:16px}
+h1{text-align:center;color:#d35400}
+.card{background:#fff;border-radius:20px;padding:20px;box-shadow:0 4px 16px #0002;margin:14px 0;text-align:center}
+button{font-size:20px;padding:14px 22px;border:0;border-radius:999px;background:#ff7b1c;color:#fff;cursor:pointer;margin:6px}
+button.secondary{background:#ffe1c2;color:#8a4b00}button:disabled{opacity:.5}
+input{font-size:22px;padding:12px;border-radius:12px;border:2px solid #ffb066;width:80%;text-align:center}
+.stages{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stage{background:#fff;border-radius:18px;padding:18px;font-size:22px;box-shadow:0 3px 10px #0002;cursor:pointer;text-align:center}
+.stage small{display:block;color:#888;font-size:15px;margin-top:6px}
+.sticky{position:sticky;top:0;background:#fff7e8;padding:10px;z-index:5;text-align:center}
+.word{font-size:40px;font-weight:800;line-height:1.25}.zh{font-size:22px;color:#666;margin:8px}
+.emoji{font-size:72px}.score{font-size:64px;font-weight:900;color:#e65100}
+.status{font-size:20px;min-height:30px}.rec{color:#d32f2f;font-weight:700}
+u.bad{text-decoration-color:#e53935;text-decoration-thickness:4px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.choice{background:#fff;border:3px solid #ffd8ae;border-radius:16px;padding:16px;font-size:20px;cursor:pointer}
+.choice .emoji{font-size:56px}.choice.wrong{opacity:.35}.choice.right{border-color:#43a047;background:#e8f5e9}
+.match{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.match button{background:#fff;color:#333;border:2px solid #ffb066;font-size:18px;border-radius:14px}
+.match button.sel{background:#ffe1c2}.match button.done{opacity:.3}
+canvas#fx{position:fixed;inset:0;pointer-events:none}
+.err{color:#c62828;font-weight:700}
+</style></head><body>
+<canvas id="fx"></canvas><div class="wrap" id="app"></div>
+<script>
+// ===== 設定：部署後把 API_BASE 改成 Cloudflare Worker 網址 =====
+const API_BASE = window.FOOD_IDIOMS_API || ""; // 空 = 同網址（本機測試）
+let ITEMS=[], name=localStorage.getItem("fi_name")||"";
+let prog=JSON.parse(localStorage.getItem("fi_prog")||'{"word":{},"sentence":{},"matching":0,"listening":0,"last":""}');
+const save=()=>{localStorage.setItem("fi_prog",JSON.stringify(prog));localStorage.setItem("fi_name",name)};
+const app=document.getElementById("app");
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let micStream=null, auto=true;
 
-        <div class="grid">
-            <a class="card" href="./Jack-o-Lanterns/">
-                <div class="emoji">🎃</div>
-                <div class="name">Jack-o'-Lanterns</div>
-                <div class="meta">Level P · 18 單字 · 萬聖節燈籠南瓜</div>
-                <div class="go">進入單元 →</div>
-            </a>
-            <a class="card" href="./Jack-o-Lanterns/baamboozle.html">
-                <div class="emoji">🎮</div>
-                <div class="name">Flip &amp; Answer 遊戲</div>
-                <div class="meta">Baamboozle 翻牌搶答 · 15 張牌 · 5 隊 × 3 回合</div>
-                <div class="go">開始遊戲 →</div>
-            </a>
-        </div>
+async function ensureMic(){
+  if(micStream && micStream.getAudioTracks().some(t=>t.readyState==="live")) return micStream;
+  micStream=await navigator.mediaDevices.getUserMedia({audio:true});
+  return micStream;
+}
+function celebrate(score){
+  const c=document.getElementById("fx"),x=c.getContext("2d");
+  c.width=innerWidth;c.height=innerHeight;
+  const n=score>=100?160:score>=90?120:score>=80?80:0; if(!n)return;
+  const ps=Array.from({length:n},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.4,
+    vy:2+Math.random()*3,vx:-1+Math.random()*2,s:6+Math.random()*8,
+    col:["#ff7b1c","#ffd54f","#66bb6a","#42a5f5","#ef5350"][Math.floor(Math.random()*5)],
+    star:score>=100}));
+  const t0=performance.now();
+  (function frame(t){x.clearRect(0,0,c.width,c.height);
+    ps.forEach(p=>{p.y+=p.vy;p.x+=p.vx;x.fillStyle=p.col;
+      if(p.star){x.font=p.s*2+"px serif";x.fillText("⭐",p.x,p.y)}else x.fillRect(p.x,p.y,p.s,p.s*.6)});
+    if(t-t0<2600)requestAnimationFrame(frame);else x.clearRect(0,0,c.width,c.height)})(t0);
+}
+function home(){
+  const wc=Object.keys(prog.word).length, sc=Object.keys(prog.sentence).length;
+  app.innerHTML=`<h1>🍎 Food Idioms<br>單字錄音練習</h1>
+  <div class="card"><p style="font-size:20px">輸入你的英文名字</p>
+  <input id="nm" value="${esc(name)}" placeholder="English name">
+  <p><button id="mic">🎤 先測試麥克風</button></p><p class="status" id="st"></p></div>
+  <div class="stages">
+   <div class="stage" data-go="word">🍎 單字卡<small>${wc}/16 · 聽發音、錄音評分</small></div>
+   <div class="stage" data-go="sentence">🎤 唸句子<small>${sc}/16 · 唸完整句子</small></div>
+   <div class="stage" data-go="matching">🧩 配對遊戲<small>${prog.matching?prog.matching+"/16":"中英配對"}</small></div>
+   <div class="stage" data-go="listening">👂 聽音選圖<small>${prog.listening?prog.listening+"/16":"聽發音選圖片"}</small></div>
+  </div>
+  <p style="text-align:center;color:#888">請用 Safari（iPhone）或 Chrome（安卓/電腦）打開，不要在 LINE 裡面開喔！<br>
+  <a href="#" id="teacher">老師看成績</a> · <a href="#" id="reset">換一位學生</a></p>`;
+  document.getElementById("mic").onclick=async()=>{
+    name=document.getElementById("nm").value.trim();save();
+    const st=document.getElementById("st");
+    try{await ensureMic();st.textContent="✅ 麥克風可以用！選一個開始練習吧"}catch(e){st.innerHTML='<span class="err">麥克風被擋住了，請按「允許」；若按過不允許，到瀏覽器網站設定把麥克風改成允許。</span>'}};
+  app.querySelectorAll(".stage").forEach(el=>el.onclick=()=>{
+    name=document.getElementById("nm").value.trim();
+    if(!name){alert("先輸入英文名字喔");return} save();
+    ({word:()=>recordStage("word",0),sentence:()=>recordStage("sentence",0),
+      matching:matching,listening:listening}[el.dataset.go])()});
+  document.getElementById("reset").onclick=e=>{e.preventDefault();
+    if(confirm("換一位學生？進度會清除")){name="";prog={"word":{},"sentence":{},"matching":0,"listening":0,"last":""};save();home()}};
+  document.getElementById("teacher").onclick=async e=>{e.preventDefault();
+    const key=prompt("老師密碼"); if(!key)return;
+    const r=await fetch(API_BASE+"/api/teacher?key="+encodeURIComponent(key));
+    if(!r.ok){alert("密碼不對");return}
+    const d=await r.json();
+    app.innerHTML=`<h1>老師看成績</h1><p><button onclick="home()">🏠 首頁</button>
+    <a href="${API_BASE}/api/teacher.csv?key=${encodeURIComponent(key)}"><button class="secondary">下載 CSV</button></a></p>`+
+    d.attempts.map(a=>`<div class="card" style="text-align:left"><b>${esc(a.name)}</b> ${esc(a.kind)}
+      ${esc(a.target||"")} <b>${a.score??""} 分</b><br><small>${new Date(a.ts*1000).toLocaleString()}
+      AI 聽到：${esc(a.transcript||"")} ${esc(a.detail||"")}</small>
+      ${a.audioFile?`<br><audio controls src="${API_BASE}/api/audio?file=${encodeURIComponent(a.audioFile)}&key=${encodeURIComponent(key)}"></audio>`:""}</div>`).join("")};
+}
 
-        <div class="tip">
-            錄音檔與測驗成績會自動上傳到 Google 試算表（<b>藍思初級語音作業</b>／<b>藍思初級單字成績</b>）。<br>
-            之後新增的單元會自動出現在這個首頁。
-        </div>
-    </div>
-</body>
-</html>
+async function recordStage(kind,idx){
+  if(idx>=ITEMS.length)return stageDone(kind);
+  const it=ITEMS[idx], target=kind==="word"?it.word:it.sentence;
+  prog.last=kind+":"+idx;save();
+  app.innerHTML=`<div class="sticky"><button class="secondary" onclick="home()">🏠 首頁</button>
+    <span>${kind==="word"?"🍎 單字卡":"🎤 唸句子"} ${idx+1}/16</span>
+    <label><input type="checkbox" id="auto" ${auto?"checked":""}> 🤖 全自動</label></div>
+   <div class="card"><div class="emoji">${it.emoji}</div>
+   <div class="word" id="target">${esc(target)}</div>
+   <div class="zh">${esc(kind==="word"?it.zh:it.sentenceZh)}</div>
+   <p class="status" id="st">🔊 先聽老師唸…</p><div id="result"></div>
+   <p><button class="secondary" id="replay">🔊 再聽一次</button>
+   <button id="rec">🎤 現在就錄音</button></p>
+   <p><button class="secondary" ${idx===0?"disabled":""} id="prev">⬅ 上一個</button>
+   <button class="secondary" id="next">下一個 ➡</button></p></div>`;
+  document.getElementById("auto").onchange=e=>auto=e.target.checked;
+  document.getElementById("prev").onclick=()=>recordStage(kind,idx-1);
+  document.getElementById("next").onclick=()=>recordStage(kind,idx+1);
+  const audio=new Audio(`audio/${it.id}-${kind}.mp3`);
+  let busy=false;
+  async function playGuide(){try{await audio.play();await new Promise(r=>audio.onended=r)}catch(e){}}
+  document.getElementById("replay").onclick=()=>{if(!busy)playGuide()};
+  document.getElementById("rec").onclick=()=>doRecord();
+  await playGuide();
+  if(auto && document.getElementById("st")){await new Promise(r=>setTimeout(r,700));doRecord()}
+
+  async function doRecord(){
+    if(busy)return; busy=true;
+    const st=document.getElementById("st"), res=document.getElementById("result");
+    let stream;
+    try{stream=await ensureMic()}catch(e){
+      st.innerHTML='<span class="err">麥克風被擋住了：請按「允許」；若按過不允許，點網址列圖示→網站設定→麥克風→允許，再按「現在就錄音」。</span>';
+      busy=false;return}
+    st.innerHTML='<span class="rec">🎤 輪到你唸了，大聲唸出來！</span>';
+    const mime=MediaRecorder.isTypeSupported("audio/webm;codecs=opus")?"audio/webm;codecs=opus":"";
+    const rec=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);
+    const chunks=[];rec.ondataavailable=e=>chunks.push(e.data);
+    // VAD: auto-stop after speech + silence
+    const ctx=new AudioContext(),src=ctx.createMediaStreamSource(stream),an=ctx.createAnalyser();
+    src.connect(an);const buf=new Uint8Array(an.fftSize);
+    let spoke=false,silenceStart=0;const t0=performance.now();
+    const maxMs=kind==="word"?12000:18000, silenceMs=kind==="word"?1500:2200;
+    const timer=setInterval(()=>{
+      an.getByteTimeDomainData(buf);
+      let sum=0;for(const v of buf)sum+=(v-128)**2;
+      const rms=Math.sqrt(sum/buf.length);
+      if(rms>6){spoke=true;silenceStart=0}
+      else if(spoke){if(!silenceStart)silenceStart=performance.now();
+        if(performance.now()-silenceStart>silenceMs)stop()}
+      if(performance.now()-t0>maxMs)stop();
+    },100);
+    function stop(){if(rec.state!=="inactive")rec.stop()}
+    rec.onstop=async()=>{
+      clearInterval(timer);ctx.close();
+      st.textContent="🤖 AI 評分中…";
+      const blob=new Blob(chunks,{type:rec.mimeType||"audio/webm"});
+      const b64=await new Promise(r=>{const fr=new FileReader();
+        fr.onload=()=>r(fr.result.split(",")[1]);fr.readAsDataURL(blob)});
+      try{
+        const resp=await fetch(API_BASE+"/api/score",{method:"POST",
+          headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({name,kind,itemId:it.id,target,audioBase64:b64,mime:blob.type})});
+        const d=await resp.json();
+        if(d.notHeard){st.innerHTML="沒聽清楚，再唸一次大聲一點喔！";busy=false;
+          if(auto){await playGuide();setTimeout(doRecord,600)}return}
+        if(d.error)throw new Error(d.error);
+        prog[kind][it.id]=Math.max(prog[kind][it.id]||0,d.score);save();
+        const words=target.replace(/[.,!?]/g,"").split(/\s+/);
+        const shown=words.map((w,i)=>{
+          const m=d.perWord&&d.perWord[i]?d.perWord[i].match:1;
+          return m<0.85?`<u class="bad">${esc(w)}</u>`:esc(w)}).join(" ");
+        document.getElementById("target").innerHTML=shown;
+        res.innerHTML=`<div class="score">${d.score} 分</div>
+          <p>${d.score>=100?"🌟 滿分！太棒了！":d.score>=90?"🎉 唸得很好！":d.score>=80?"👏 很不錯！":"💪 繼續加油！"}</p>
+          <button class="secondary" id="stay">留在這題再練</button>`;
+        celebrate(d.score);st.textContent="";
+        let go=true;
+        document.getElementById("stay").onclick=()=>{go=false;busy=false;res.innerHTML=""};
+        busy=false;
+        if(auto)setTimeout(()=>{if(go&&document.getElementById("result"))recordStage(kind,idx+1)},3200);
+      }catch(e){st.innerHTML='<span class="err">評分失敗，請檢查網路後再錄一次。</span>';busy=false}
+    };
+    rec.start();
+  }
+}
+function stageDone(kind){
+  const scores=ITEMS.map(it=>prog[kind][it.id]).filter(s=>s!=null);
+  const avg=scores.length?Math.round(scores.reduce((a,b)=>a+b,0)/scores.length):0;
+  const perfect=scores.filter(s=>s>=100).length;
+  const weak=ITEMS.filter(it=>(prog[kind][it.id]||0)<85).map(it=>it.word);
+  celebrate(avg);
+  app.innerHTML=`<div class="card"><h1>${kind==="word"?"🍎 單字":"🎤 句子"}錄完了！</h1>
+   <div class="score">平均 ${avg} 分</div>
+   <p style="font-size:20px">${avg>=95?"🌟 太厲害了，幾乎完美！":avg>=85?"🎉 唸得很棒！":avg>=75?"👏 很不錯，繼續加油！":"💪 多練習就會進步喔！"}
+   ${perfect?`<br>滿分有 ${perfect} 個！`:""}
+   ${weak.length?`<br>再練一次會更棒：${weak.map(esc).join("、")}`:""}</p>
+   ${kind==="word"?`<button onclick="recordStage('sentence',0)">繼續錄句子 ➡</button>
+   <button class="secondary" onclick="recordStage('word',0)">再錄一次單字</button>`
+   :`<button onclick="matching()">🧩 玩配對遊戲</button>
+   <button class="secondary" onclick="recordStage('sentence',0)">再錄一次句子</button>`}
+   <p><button class="secondary" onclick="home()">🏠 首頁</button></p></div>`;
+}
+function shuffle(a){return a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1])}
+function matching(){
+  let round=0,totalScore=0;
+  function playRound(){
+    const items=ITEMS.slice(round*8,round*8+8);
+    let sel=null,done=0,mistakes=0;const t0=Date.now();
+    app.innerHTML=`<div class="sticky"><button class="secondary" onclick="home()">🏠 首頁</button>
+     🧩 配對遊戲 第 ${round+1}/2 組</div>
+     <p style="text-align:center">點一張英文卡，再點它的中文卡！</p>
+     <div class="match"><div id="en"></div><div id="zh"></div></div><p class="status" id="st"></p>`;
+    const en=document.getElementById("en"),zh=document.getElementById("zh");
+    shuffle(items).forEach(it=>{const b=document.createElement("button");
+      b.textContent=it.emoji+" "+it.word;b.style.display="block";b.style.width="100%";
+      b.onclick=()=>{new Audio(`audio/${it.id}-word.mp3`).play();
+        en.querySelectorAll("button").forEach(x=>x.classList.remove("sel"));
+        b.classList.add("sel");sel={it,b}};en.appendChild(b)});
+    shuffle(items).forEach(it=>{const b=document.createElement("button");
+      b.textContent=it.zh;b.style.display="block";b.style.width="100%";
+      b.onclick=()=>{if(!sel)return;
+        if(sel.it.id===it.id){sel.b.classList.add("done");b.classList.add("done");
+          sel.b.disabled=b.disabled=true;done++;sel=null;
+          if(done===8){const secs=Math.round((Date.now()-t0)/1000);
+            const s=Math.max(75,100-mistakes*3-Math.max(0,secs-60));totalScore+=s;
+            if(round===0){round=1;playRound()}else finish(s)}}
+        else{mistakes++;document.getElementById("st").textContent="再想想看喔！"}};
+      zh.appendChild(b)});
+  }
+  async function finish(last){
+    const avg=Math.round(totalScore/2);prog.matching=16;save();celebrate(avg);
+    fetch(API_BASE+"/api/game",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({name,kind:"matching",score:avg,detail:{}})}).catch(()=>{});
+    app.innerHTML=`<div class="card"><h1>🧩 配對完成！</h1><div class="score">${avg} 分</div>
+     <button onclick="listening()">👂 聽音選圖</button>
+     <button class="secondary" onclick="home()">🏠 首頁</button></div>`;
+  }
+  playRound();
+}
+function listening(){
+  const order=shuffle(ITEMS);let i=0,firstTry=0,combo=0,maxCombo=0,points=0;
+  function q(){
+    if(i>=order.length)return finish();
+    const it=order[i];let wrong=0;
+    const opts=shuffle([it,...shuffle(ITEMS.filter(x=>x.id!==it.id)).slice(0,3)]);
+    app.innerHTML=`<div class="sticky"><button class="secondary" onclick="home()">🏠 首頁</button>
+     👂 聽音選圖 ${i+1}/16 · 連擊 ${combo}</div>
+     <p style="text-align:center;font-size:20px">聽發音，選出正確的圖和中文！</p>
+     <p style="text-align:center"><button class="secondary" id="replay">🔊 再聽一次</button></p>
+     <div class="grid">${opts.map(o=>`<div class="choice" data-id="${o.id}">
+       <div class="emoji">${o.emoji}</div><div>${esc(o.zh)}</div></div>`).join("")}</div>
+     <p class="status" id="st"></p>`;
+    const play=()=>new Audio(`audio/${it.id}-word.mp3`).play().catch(()=>{});
+    document.getElementById("replay").onclick=play;play();
+    app.querySelectorAll(".choice").forEach(el=>el.onclick=()=>{
+      if(el.dataset.id===it.id){
+        el.classList.add("right");
+        if(wrong===0){firstTry++;combo++;maxCombo=Math.max(maxCombo,combo);points+=25+combo*5}
+        else{combo=0;points+=Math.max(5,25-wrong*10)}
+        document.getElementById("st").innerHTML=`🎉 答對了！<b>${esc(it.word)}</b> ${esc(it.zh)}`;
+        celebrate(90);i++;setTimeout(q,1600);
+      }else{wrong++;el.classList.add("wrong");play()}});
+  }
+  async function finish(){
+    const score=Math.max(75,Math.round(firstTry/16*100));prog.listening=16;save();celebrate(score);
+    fetch(API_BASE+"/api/game",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({name,kind:"listening",score,
+        detail:{firstTry,maxCombo,points}})}).catch(()=>{});
+    app.innerHTML=`<div class="card"><h1>👂 聽音選圖完成！</h1><div class="score">${score} 分</div>
+     <p>一次答對 ${firstTry}/16 · 最高連擊 ${maxCombo}</p>
+     <button onclick="home()">🏠 回首頁</button></div>`;
+  }
+  q();
+}
+fetch("items.json").then(r=>r.json()).then(d=>{ITEMS=d;home()});
+</script></body></html>
