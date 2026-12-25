@@ -67,6 +67,7 @@ a{color:#e4572e;font-weight:900}
 <canvas id="fx"></canvas><div class="wrap" id="app"></div>
 <script>
 const API_BASE = window.FOOD_IDIOMS_API || "https://food-idioms-score.sharlicewu.workers.dev";
+const ASSET_V="20251225c"; // bump when items/audio change so browsers do not serve stale cache
 let ITEMS=[], name=localStorage.getItem("fi_name")||"";
 let prog=JSON.parse(localStorage.getItem("fi_prog")||'{"word":{},"sentence":{},"matching":0,"listening":0,"last":""}');
 const save=()=>{localStorage.setItem("fi_prog",JSON.stringify(prog));localStorage.setItem("fi_name",name)};
@@ -226,7 +227,7 @@ async function recordStage(kind,idx){
   function playGuide(){
     return new Promise(resolve=>{
       guideAudio.pause();
-      guideAudio.src=`audio/${it.id}-${kind}.mp3`;
+      guideAudio.src=`audio/${it.id}-${kind}.mp3?v=${ASSET_V}`;
       let done=false;
       const finish=ok=>{if(done)return;done=true;guideAudio.onended=null;clearTimeout(timer);resolve(ok)};
       const timer=setTimeout(()=>finish(true),20000);
@@ -331,9 +332,12 @@ async function recordStage(kind,idx){
           <button class="secondary" id="stay">留在這題再練</button>`;
         celebrate(d.score);st().innerHTML="";
         let go=true;
-        document.getElementById("stay").onclick=()=>{go=false;state="guide"};
-        if(auto)setTimeout(()=>{
-          if(go&&token===pageToken&&state==="done")recordStage(kind,idx+1)},6000);
+        const advanceTimer=auto?setTimeout(()=>{
+          if(go&&token===pageToken&&state==="done")recordStage(kind,idx+1)},6000):null;
+        document.getElementById("stay").onclick=()=>{
+          go=false;if(advanceTimer)clearTimeout(advanceTimer);
+          document.getElementById("result").innerHTML="";
+          state="guide";guideThenRecord()};
       }catch(e){state="guide";
         st().innerHTML='<span class="err">評分失敗，請檢查網路後再錄一次。<br><small>'+esc(String(e&&e.message||e))+'</small></span>'}
     }
@@ -371,7 +375,7 @@ function matching(){
     const en=document.getElementById("en"),zh=document.getElementById("zh");
     shuffle(items).forEach(it=>{const b=document.createElement("button");
       b.textContent=it.emoji+" "+it.word;b.style.display="block";b.style.width="100%";
-      b.onclick=()=>{guideAudio.src=`audio/${it.id}-word.mp3`;guideAudio.play().catch(()=>{});
+      b.onclick=()=>{guideAudio.src=`audio/${it.id}-word.mp3?v=${ASSET_V}`;guideAudio.play().catch(()=>{});
         en.querySelectorAll("button").forEach(x=>x.classList.remove("sel"));
         b.classList.add("sel");sel={it,b}};en.appendChild(b)});
     shuffle(items).forEach(it=>{const b=document.createElement("button");
@@ -411,7 +415,7 @@ function listening(){
      <div class="grid">${opts.map(o=>`<div class="choice" data-id="${o.id}">
        <div class="emoji">${o.emoji}</div><div>${esc(o.zh)}</div></div>`).join("")}</div>
      <p class="status" id="st"></p>`;
-    const play=()=>{guideAudio.src=`audio/${it.id}-word.mp3`;guideAudio.play().catch(()=>{})};
+    const play=()=>{guideAudio.src=`audio/${it.id}-word.mp3?v=${ASSET_V}`;guideAudio.play().catch(()=>{})};
     document.getElementById("replay").onclick=play;play();
     app.querySelectorAll(".choice").forEach(el=>el.onclick=()=>{
       if(answered)return;
@@ -433,6 +437,6 @@ function listening(){
   }
   q();
 }
-fetch("items.json").then(r=>r.json()).then(d=>{ITEMS=d;home()})
+fetch("items.json?v="+ASSET_V,{cache:"no-store"}).then(r=>r.json()).then(d=>{ITEMS=d;home()})
  .catch(()=>{app.innerHTML='<div class="card"><p class="err">教材載入失敗，請重新整理頁面。</p></div>'});
 </script></body></html>
