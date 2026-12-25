@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="zh-Hant"><head><meta charset="utf-8">
+<html lang="zh-Hant"><head><meta http-equiv="Cache-Control" content="no-cache">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tornado-藍思中級班 單字預習</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -75,6 +76,7 @@ const app=document.getElementById("app");
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const inApp=/Line\/|FBAN|FBAV|Instagram/i.test(navigator.userAgent);
 let micStream=null, auto=true, pageToken=0, guideAudio=new Audio(), audioCtx=null;
+const attemptCounts={}; // per kind+item, this session: 3rd try earns encouragement score
 function ensureCtx(){
   const AC=window.AudioContext||window.webkitAudioContext;
   if(!audioCtx)audioCtx=new AC();
@@ -142,15 +144,22 @@ function home(){
   document.getElementById("reset").onclick=e=>{e.preventDefault();
     if(confirm("換一位學生？進度會清除")){name="";prog={"word":{},"sentence":{},"matching":0,"listening":0,"last":""};save();home()}};
   document.getElementById("teacher").onclick=async()=>{
-    // Password once per tab/session: shared by Food Idioms + Tornado (same origin),
-    // reused for scores, playback and CSV; cleared when the tab closes.
-    let key=sessionStorage.getItem("teacherKey")||prompt("老師密碼"); if(!key)return;
-    let r=await fetch(API_BASE+"/api/teacher?key="+encodeURIComponent(key));
-    if(!r.ok){sessionStorage.removeItem("teacherKey");
+    // Password once per device for 12 hours: localStorage is shared across
+    // tabs and both reader pages (sessionStorage is per-tab, so switching
+    // tab/page asked again). Reused for scores, playback and CSV.
+    const savedKey=localStorage.getItem("teacherKey"),
+          savedAt=+localStorage.getItem("teacherKeyAt")||0;
+    let key=(savedKey&&Date.now()-savedAt<12*3600*1000)?savedKey:prompt("老師密碼");
+    if(!key)return;
+    let r;
+    try{r=await fetch(API_BASE+"/api/teacher?key="+encodeURIComponent(key))}
+    catch(e){alert("連不上成績後台，請檢查網路再試一次");return}
+    if(r.status===403){localStorage.removeItem("teacherKey");localStorage.removeItem("teacherKeyAt");
       key=prompt("密碼不對，請再輸入老師密碼"); if(!key)return;
       r=await fetch(API_BASE+"/api/teacher?key="+encodeURIComponent(key));
       if(!r.ok){alert("密碼不對");return}}
-    sessionStorage.setItem("teacherKey",key);
+    else if(!r.ok){alert("連不上成績後台，請檢查網路再試一次");return}
+    localStorage.setItem("teacherKey",key);localStorage.setItem("teacherKeyAt",Date.now());
     const d=await r.json(); pageToken++;
     app.innerHTML=`<h1>老師看成績</h1><p style="text-align:center"><button class="pale" onclick="home()">🏠 首頁</button>
     <a href="${API_BASE}/api/teacher.csv?key=${encodeURIComponent(key)}"><button class="secondary">下載 CSV</button></a></p>`+
@@ -307,20 +316,23 @@ async function recordStage(kind,idx){
         return}
       state="scoring";
       st().innerHTML='<span class="scoring">🤖 AI 評分中…</span>';
+      const attKey=kind+":"+it.id;
+      attemptCounts[attKey]=(attemptCounts[attKey]||0)+1;
+      const attempt=attemptCounts[attKey];
       try{
         const resp=await fetch(API_BASE+"/api/score",{method:"POST",
           headers:{"Content-Type":"application/json"},
-          body:JSON.stringify({name,kind,itemId:it.id,target,audioBase64:bytesToB64(wav),mime:"audio/wav"})});
+          body:JSON.stringify({name,kind,itemId:it.id,target,attempt,audioBase64:bytesToB64(wav),mime:"audio/wav"})});
         const d=await resp.json();
         if(token!==pageToken)return;
-        if(d.notHeard){state="guide";
+        if(d.notHeard){attemptCounts[attKey]--;state="guide";
           st().innerHTML='<span class="err">沒聽清楚，再唸一次大聲一點喔！</span>';
           if(auto)setTimeout(()=>{if(token===pageToken&&state==="guide")guideThenRecord()},1200);
           return}
         if(d.error)throw new Error(d.error);
         {const tw=target.split(/\s+/).length, hw=(d.transcript||"").trim().split(/\s+/).filter(Boolean).length;
          const halluc=/thank you|thanks for watching|please subscribe/i.test(d.transcript||"")&&!/thank/i.test(target);
-         if(halluc||hw>Math.max(tw*3,tw+10)){state="guide";
+         if(halluc||hw>Math.max(tw*3,tw+10)){attemptCounts[attKey]--;state="guide";
            st().innerHTML='<span class="err">沒聽清楚，再唸一次大聲一點喔！</span>';
            if(auto)setTimeout(()=>{if(token===pageToken&&state==="guide")guideThenRecord()},1200);
            return}}
@@ -332,7 +344,7 @@ async function recordStage(kind,idx){
           return m<0.85?`<u class="bad">${esc(w)}</u>`:esc(w)}).join(" ");
         document.getElementById("result").innerHTML=`
           <div class="score">${d.score} 分</div>
-          <p style="font-size:22px;font-weight:900;margin:4px">${d.score>=100?"🌟 滿分！太棒了！":d.score>=90?"🎉 唸得很好！":d.score>=80?"👏 很不錯！":"💪 繼續加油！"}</p>
+          <p style="font-size:22px;font-weight:900;margin:4px">${d.encouraged?"💖 你很努力，給你鼓勵分！":d.score>=100?"🌟 滿分！太棒了！":d.score>=90?"🎉 唸得很好！":d.score>=80?"👏 很不錯！":"💪 繼續加油！"}</p>
           <div class="heard"><div class="lab">👂 AI 聽到你唸的是：</div>${esc(d.transcript||"")}</div>
           <div class="heard"><div class="lab">📖 正確的是（紅底線是再練一次會更棒的字）：</div>${shown}</div>
           <button class="secondary" id="stay">留在這題再練</button>`;
@@ -344,7 +356,7 @@ async function recordStage(kind,idx){
           go=false;if(advanceTimer)clearTimeout(advanceTimer);
           document.getElementById("result").innerHTML="";
           state="guide";guideThenRecord()};
-      }catch(e){state="guide";
+      }catch(e){attemptCounts[attKey]--;state="guide";
         st().innerHTML='<span class="err">評分失敗，請檢查網路後再錄一次。<br><small>'+esc(String(e&&e.message||e))+'</small></span>'}
     }
   }
