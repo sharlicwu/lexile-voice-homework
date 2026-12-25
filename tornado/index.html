@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tornado-藍思中級班 單字預習</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{font-family:"Noto Sans TC",system-ui,sans-serif;margin:0;color:#1d3557;background:#dbe9f2;min-height:100vh}
+.wrap{max-width:1024px;margin:auto;padding:16px 16px 64px}
+.hero{border-radius:32px;box-shadow:0 10px 28px rgba(29,53,87,.18);text-align:center;padding:34px 10px 26px;overflow:hidden;position:relative;
+background:linear-gradient(180deg,#35507a 0%,#6b8cae 55%,#a8c6d8 56%,#7a9a6d 100%)}
+.hero .foods{font-size:64px;letter-spacing:10px;filter:drop-shadow(0 6px 6px rgba(0,0,0,.18))}
+.hero .spark{font-size:22px;letter-spacing:18px}
+h1{font-family:"Baloo 2","Noto Sans TC",sans-serif;text-align:center;font-size:56px;font-weight:800;letter-spacing:-1px;margin:20px 0 0;line-height:1.1}
+h1 .idioms{color:#e4572e}
+.subtitle{text-align:center;font-size:18px;font-weight:700;color:#5b7290;margin-top:8px}
+.card{background:#fff;border-radius:32px;padding:22px;box-shadow:0 8px 24px rgba(29,53,87,.12);margin:16px auto;max-width:672px;text-align:center}
+.card.wide{max-width:760px}
+label.name{font-size:18px;font-weight:900;text-align:left;display:block}
+input#nm{font-family:"Baloo 2",sans-serif;font-size:24px;font-weight:700;padding:13px 16px;border-radius:16px;border:4px solid #bfe0f2;background:#dff3fb;width:100%;color:#1d3557;outline:none;margin-top:8px}
+input#nm:focus{border-color:#f2b705}
+.prompt{font-size:18px;font-weight:900;margin:20px 0 4px}
+.stages{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px;text-align:left}
+.stage{background:#dff3fb;border:4px solid transparent;border-radius:24px;padding:16px;box-shadow:0 4px 0 rgba(0,0,0,.12);cursor:pointer}
+.stage:active{transform:translateY(2px)}
+.stage .icon{font-size:36px}
+.stage .row{margin-top:4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.stage .title{font-size:20px;font-weight:900}
+.pill{background:#fff;border-radius:999px;padding:2px 10px;font-size:14px;font-weight:900}
+.stage small{display:block;color:#5b7290;font-size:14px;font-weight:500;margin-top:4px}
+.note{color:#5b7290;font-size:14px;text-align:center;margin-top:14px;line-height:1.6}
+button{font-family:inherit;font-size:19px;font-weight:900;padding:13px 24px;border:0;border-radius:999px;background:#e4572e;color:#fff;cursor:pointer;margin:6px;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+button:active{transform:translateY(2px)}
+button.secondary{background:#fff;color:#1d3557}
+button.pale{background:#dff3fb;color:#1d3557}
+button.navy{background:#1d3557}
+button:disabled{opacity:.45}
+.micbox{max-width:448px;margin:16px auto;text-align:center}
+.infobox{background:#fff;border-radius:16px;box-shadow:0 4px 14px rgba(29,53,87,.10);padding:14px 16px;font-weight:700;margin-top:12px}
+.warnbox{background:#fff;border:2px solid #e4572e;border-radius:16px;padding:14px 16px;font-weight:700;margin:12px auto;max-width:672px;text-align:center}
+.sticky{position:sticky;top:8px;background:#fff;border-radius:999px;padding:8px 14px;z-index:5;text-align:center;box-shadow:0 5px 16px rgba(29,53,87,.15);font-weight:900;max-width:760px;margin:auto}
+.sticky button{font-size:16px;padding:8px 16px;margin:2px}
+.word{font-family:"Baloo 2","Noto Sans TC",sans-serif;font-size:42px;font-weight:800;line-height:1.3;color:#e4572e}
+.zh{font-size:22px;color:#5b7290;margin:8px;font-weight:700}
+.emoji{font-size:78px}
+.score{font-family:"Baloo 2",sans-serif;font-size:68px;font-weight:800;color:#e4572e}
+.status{min-height:52px;display:flex;align-items:center;justify-content:center;margin:14px 0}
+.turn{display:inline-block;background:#00695c;color:#fff;font-size:26px;font-weight:900;padding:12px 30px;border-radius:999px;box-shadow:0 5px 0 #004d40;animation:pulse 1s infinite}
+.listen{display:inline-block;background:#1565c0;color:#fff;font-size:24px;font-weight:900;padding:12px 30px;border-radius:999px;box-shadow:0 5px 0 #0d47a1}
+.scoring{display:inline-block;background:#6a1b9a;color:#fff;font-size:24px;font-weight:900;padding:12px 30px;border-radius:999px;box-shadow:0 5px 0 #4a148c}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.heard{background:#fff8e1;border:3px solid #f2b705;border-radius:20px;padding:14px;margin:12px 0;font-size:24px;font-weight:700;line-height:1.5}
+.heard .lab{font-size:16px;color:#5b7290;font-weight:900}
+u.bad{text-decoration-color:#e53935;text-decoration-thickness:5px;text-underline-offset:6px}
+.err{color:#c62828;font-weight:900;font-size:19px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:760px;margin:auto}
+.choice{background:#fff;border:4px solid #bfe0f2;border-radius:24px;padding:18px;font-size:20px;font-weight:700;cursor:pointer;text-align:center}
+.choice .emoji{font-size:58px}.choice.wrong{opacity:.35}.choice.right{border-color:#43a047;background:#e8f5e9}
+.match{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:760px;margin:auto}
+.match button{background:#fff;color:#1d3557;border:3px solid #bfe0f2;font-size:18px;border-radius:16px;box-shadow:0 3px 0 rgba(0,0,0,.12)}
+.match button.sel{background:#fff3c4;border-color:#f2b705}.match button.done{opacity:.3}
+canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:9}
+a{color:#e4572e;font-weight:900}
+@media(max-width:560px){h1{font-size:46px}.hero .foods{font-size:42px;letter-spacing:4px}.word{font-size:34px}.turn,.listen,.scoring{font-size:22px}}
+</style></head><body>
+<canvas id="fx"></canvas><div class="wrap" id="app"></div>
+<script>
+const API_BASE = window.FOOD_IDIOMS_API || "https://food-idioms-score.sharlicewu.workers.dev";
+const ASSET_V="20261225tornado"; // bump when items/audio change so browsers do not serve stale cache
+let ITEMS=[], name=localStorage.getItem("tor_name")||"";
+let prog=JSON.parse(localStorage.getItem("tor_prog")||'{"word":{},"sentence":{},"matching":0,"listening":0,"last":""}');
+const save=()=>{localStorage.setItem("tor_prog",JSON.stringify(prog));localStorage.setItem("tor_name",name)};
+const app=document.getElementById("app");
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const inApp=/Line\/|FBAN|FBAV|Instagram/i.test(navigator.userAgent);
+let micStream=null, auto=true, pageToken=0, guideAudio=new Audio(), audioCtx=null;
+function ensureCtx(){
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!audioCtx)audioCtx=new AC();
+  if(audioCtx.state==="suspended")audioCtx.resume().catch(()=>{});
+  return audioCtx;
+}
+guideAudio.preload="auto";
+
+async function ensureMic(){
+  if(micStream && micStream.getAudioTracks().some(t=>t.readyState==="live")) return micStream;
+  // iOS Safari: noiseSuppression/echoCancellation can gate quiet speech to near-silence
+  // in WebAudio capture, so keep raw mic + auto gain; guide audio already finished.
+  try{micStream=await navigator.mediaDevices.getUserMedia(
+    {audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true,channelCount:1}})}
+  catch(e){micStream=await navigator.mediaDevices.getUserMedia({audio:true})}
+  return micStream;
+}
+function celebrate(score){
+  const c=document.getElementById("fx"),x=c.getContext("2d");
+  c.width=innerWidth;c.height=innerHeight;
+  const n=score>=100?160:score>=90?120:score>=80?80:0; if(!n)return;
+  const ps=Array.from({length:n},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.4,
+    vy:2+Math.random()*3,vx:-1+Math.random()*2,s:6+Math.random()*8,
+    col:["#e4572e","#f2b705","#1b998b","#42a5f5","#ef5350"][Math.floor(Math.random()*5)],star:score>=100}));
+  const t0=performance.now();
+  (function frame(t){x.clearRect(0,0,c.width,c.height);
+    ps.forEach(p=>{p.y+=p.vy;p.x+=p.vx;x.fillStyle=p.col;
+      if(p.star){x.font=p.s*2+"px serif";x.fillText("⭐",p.x,p.y)}else x.fillRect(p.x,p.y,p.s,p.s*.6)});
+    if(t-t0<2600)requestAnimationFrame(frame);else x.clearRect(0,0,c.width,c.height)})(t0);
+}
+function home(){
+  pageToken++; guideAudio.pause();
+  const wc=Object.keys(prog.word).length, sc=Object.keys(prog.sentence).length;
+  app.innerHTML=`<div class="hero"><div class="spark">⚡ 🌧️ ⚡ 🌧️ ⚡</div>
+   <div class="foods">🌪️ ⛈️ 🌩️ 💨 🌧️ ⚡ 🏠</div><div class="spark">☁️ 💨 ☁️ 💨 ☁️</div></div>
+  <h1>Tornado <span class="idioms">藍思中級班</span><br>單字預習</h1>
+  <p class="subtitle">龍捲風主題 🌪️ 聽一聽、唸一唸、玩遊戲！</p>
+  ${inApp?`<div class="warnbox">⚠️ 你現在在 LINE 裡面打開，麥克風可能會被擋住。<br>請點右上角「…」→「用 Safari／Chrome 開啟」再練習喔！</div>`:""}
+  <div class="card"><label class="name">你的英文名字是？</label>
+  <input id="nm" value="${esc(name)}" placeholder="例如：Amy">
+  <p class="prompt">🚀 輸入名字後，選一個你想先玩的：</p>
+  <div class="stages">
+   <div class="stage" data-go="word"><div class="icon">🌪️</div><div class="row"><span class="title">單字卡</span><span class="pill">${wc}/15</span></div><small>一頁一個單字，聽完發音自動錄音、AI 評分</small></div>
+   <div class="stage" data-go="sentence"><div class="icon">🎤</div><div class="row"><span class="title">唸句子</span><span class="pill">${sc}/15</span></div><small>一頁一句，聽完整句自動錄音，AI 馬上給分</small></div>
+   <div class="stage" data-go="matching"><div class="icon">🧩</div><div class="row"><span class="title">配對遊戲</span><span class="pill">${prog.matching?"2/2":"0/2"}</span></div><small>英文和中文配成一對</small></div>
+   <div class="stage" data-go="listening"><div class="icon">👂</div><div class="row"><span class="title">聽音選圖</span><span class="pill">${prog.listening?"1/1":"0/1"}</span></div><small>聽單字選出正確的圖和中文，連擊加分</small></div>
+  </div>
+  <p class="note">四個都可以自由選擇、不用照順序。錄到一半離開也沒關係，下次用同一台手機打開，可以接著繼續，不用從頭開始。</p></div>
+  <div class="micbox"><button class="secondary" id="mic">🎤 先測試麥克風</button>
+  <p class="note">第一次會跳出「允許麥克風」，按允許就好。請用 Safari（iPhone）或 Chrome（安卓／電腦）打開，不要在 LINE 裡面開喔！</p>
+  <p class="status" id="st" style="min-height:0"></p>
+  <div class="infobox">🤖 iPhone、iPad、安卓、電腦都可以 AI 評分，錄完音馬上看到分數！</div>
+  <p style="margin-top:26px"><button class="navy" id="teacher">👩‍🏫 老師看成績</button></p>
+  <p class="note"><a href="#" id="reset">換一位學生</a></p></div>`;
+  document.getElementById("mic").onclick=async()=>{
+    name=document.getElementById("nm").value.trim();save();
+    const st=document.getElementById("st");
+    try{ensureCtx();await ensureMic();st.innerHTML="<b>✅ 麥克風可以用！選一個開始練習吧</b>"}
+    catch(e){st.innerHTML='<span class="err">麥克風被擋住了，請按「允許」；若按過不允許，到瀏覽器網站設定把麥克風改成允許。</span>'}};
+  app.querySelectorAll(".stage").forEach(el=>el.onclick=()=>{
+    name=document.getElementById("nm").value.trim();
+    if(!name){alert("先輸入英文名字喔");return} save();ensureCtx();
+    ({word:()=>recordStage("word",0),sentence:()=>recordStage("sentence",0),
+      matching:matching,listening:listening}[el.dataset.go])()});
+  document.getElementById("reset").onclick=e=>{e.preventDefault();
+    if(confirm("換一位學生？進度會清除")){name="";prog={"word":{},"sentence":{},"matching":0,"listening":0,"last":""};save();home()}};
+  document.getElementById("teacher").onclick=async()=>{
+    const key=prompt("老師密碼"); if(!key)return;
+    const r=await fetch(API_BASE+"/api/teacher?key="+encodeURIComponent(key));
+    if(!r.ok){alert("密碼不對");return}
+    const d=await r.json(); pageToken++;
+    app.innerHTML=`<h1>老師看成績</h1><p style="text-align:center"><button class="pale" onclick="home()">🏠 首頁</button>
+    <a href="${API_BASE}/api/teacher.csv?key=${encodeURIComponent(key)}"><button class="secondary">下載 CSV</button></a></p>`+
+    d.attempts.map(a=>`<div class="card wide" style="text-align:left"><b>${esc(a.name)}</b> ${esc(a.kind)}
+      ${esc(a.target||"")} <b>${a.score??""} 分</b><br><small>${new Date(a.ts*1000).toLocaleString()}
+      AI 聽到：${esc(a.transcript||"")} ${esc(a.detail||"")}</small>
+      ${a.audioFile?`<br><audio controls src="${API_BASE}/api/audio?file=${encodeURIComponent(a.audioFile)}&key=${encodeURIComponent(key)}"></audio>`:""}</div>`).join("")};
+}
+
+// ---- WAV recording (PCM) : same format on iPhone / Android / desktop ----
+function encodeWav(chunks,sampleRate){
+  const total=chunks.reduce((a,c)=>a+c.length,0);
+  if(!total)return null;
+  const buf=new Float32Array(total); let off=0;
+  for(const c of chunks){buf.set(c,off);off+=c.length}
+  let peak=0; for(let i=0;i<total;i++){const a=Math.abs(buf[i]);if(a>peak)peak=a}
+  if(peak<0.006)return null; // near-silence: do not send to Whisper (it hallucinates)
+  // trim leading/trailing silence (20ms windows), keep 150ms padding
+  const win=Math.max(1,Math.floor(sampleRate*0.02)), nw=Math.ceil(total/win);
+  const wrms=new Float32Array(nw); let maxRms=0;
+  for(let w=0;w<nw;w++){let sum=0;const a=w*win,b=Math.min(total,a+win);
+    for(let i=a;i<b;i++)sum+=buf[i]*buf[i];
+    wrms[w]=Math.sqrt(sum/Math.max(1,b-a)); if(wrms[w]>maxRms)maxRms=wrms[w]}
+  const thr=Math.max(0.003,maxRms*0.10);
+  let first=0,last=nw-1;
+  while(first<nw&&wrms[first]<=thr)first++;
+  while(last>first&&wrms[last]<=thr)last--;
+  const pad=Math.floor(sampleRate*0.15);
+  const startS=Math.max(0,first*win-pad), endS=Math.min(total,(last+1)*win+pad);
+  const seg=buf.subarray(startS,endS);
+  // normalize quiet iOS mic level up (cap gain so noise is not blown up)
+  const gain=Math.min(16,0.89/peak);
+  const ratio=sampleRate/16000, outLen=Math.floor(seg.length/ratio);
+  if(outLen<1600)return null; // <0.1s of audio
+  const bytes=new Uint8Array(44+outLen*2), v=new DataView(bytes.buffer);
+  const ws=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+  ws(0,"RIFF");v.setUint32(4,36+outLen*2,true);ws(8,"WAVEfmt ");
+  v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,16000,true);v.setUint32(28,32000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);
+  ws(36,"data");v.setUint32(40,outLen*2,true);
+  for(let i=0;i<outLen;i++){
+    // average over the input window (low-pass decimation, not sample picking)
+    const a=Math.floor(i*ratio), b=Math.max(a+1,Math.floor((i+1)*ratio));
+    let sum=0; for(let j=a;j<b&&j<seg.length;j++)sum+=seg[j];
+    const smp=Math.max(-1,Math.min(1,(sum/(b-a))*gain));
+    v.setInt16(44+i*2,smp<0?smp*0x8000:smp*0x7FFF,true);
+  }
+  return bytes;
+}
+function bytesToB64(bytes){
+  let s="";const CH=0x8000;
+  for(let i=0;i<bytes.length;i+=CH)s+=String.fromCharCode.apply(null,bytes.subarray(i,i+CH));
+  return btoa(s);
+}
+
+async function recordStage(kind,idx){
+  if(idx>=ITEMS.length)return stageDone(kind);
+  const token=++pageToken;
+  const it=ITEMS[idx], target=kind==="word"?it.word:it.sentence;
+  prog.last=kind+":"+idx;save();
+  let state="guide"; // guide -> recording -> scoring -> done ; never advance unless done
+  app.innerHTML=`<div class="sticky"><button class="pale" id="homeBtn">🏠 首頁</button>
+    <span>${kind==="word"?"🌪️ 單字卡":"🎤 唸句子"} ${idx+1}/15</span>
+    <label><input type="checkbox" id="auto" ${auto?"checked":""}> 🤖 全自動</label></div>
+   ${inApp?`<div class="warnbox">⚠️ 在 LINE 裡面麥克風可能被擋，請用 Safari／Chrome 開啟。</div>`:""}
+   <div class="card wide"><div class="emoji">${it.emoji}</div>
+   <div class="word" id="target">${esc(target)}</div>
+   <div class="zh">${esc(kind==="word"?it.zh:it.sentenceZh)}</div>
+   <div class="status" id="st"><span class="listen">🔊 先聽老師唸…</span></div><div id="result"></div>
+   <p><button class="secondary" id="replay">🔊 再聽一次</button>
+   <button id="rec">🎤 現在就錄音</button></p>
+   <p><button class="pale" ${idx===0?"disabled":""} id="prev">⬅ 上一個</button>
+   <button class="pale" id="next">下一個 ➡</button></p></div>`;
+  const st=()=>document.getElementById("st");
+  document.getElementById("auto").onchange=e=>auto=e.target.checked;
+  document.getElementById("homeBtn").onclick=()=>{state="left";guideAudio.pause();home()};
+  document.getElementById("prev").onclick=()=>{if(state!=="recording"&&state!=="scoring"){guideAudio.pause();recordStage(kind,idx-1)}};
+  document.getElementById("next").onclick=()=>{if(state!=="recording"&&state!=="scoring"){guideAudio.pause();recordStage(kind,idx+1)}};
+
+  function playGuide(){
+    return new Promise(resolve=>{
+      guideAudio.pause();
+      guideAudio.src=`audio/${it.id}-${kind}.mp3?v=${ASSET_V}`;
+      let done=false;
+      const finish=ok=>{if(done)return;done=true;guideAudio.onended=null;clearTimeout(timer);resolve(ok)};
+      const timer=setTimeout(()=>finish(true),20000);
+      guideAudio.onended=()=>finish(true);
+      guideAudio.play().catch(()=>finish(false));
+    });
+  }
+  async function guideThenRecord(){
+    if(token!==pageToken||state!=="guide")return;
+    st().innerHTML='<span class="listen">🔊 先聽老師唸…</span>';
+    const ok=await playGuide();
+    if(token!==pageToken||state!=="guide")return;
+    if(!ok){st().innerHTML='<span class="err">按「再聽一次」聽老師唸，聽完會自動錄音喔！</span>';return}
+    if(auto){await new Promise(r=>setTimeout(r,600));
+      if(token===pageToken&&state==="guide")doRecord()}
+    else st().innerHTML='<span class="turn">🎤 按「現在就錄音」開始</span>';
+  }
+  document.getElementById("replay").onclick=()=>{
+    if(state==="recording"||state==="scoring")return;
+    state="guide";guideThenRecord()};
+  document.getElementById("rec").onclick=()=>{if(state!=="recording"&&state!=="scoring"){ensureCtx();guideAudio.pause();state="guide";doRecord()}};
+  guideThenRecord();
+
+  async function doRecord(){
+    if(token!==pageToken||state==="recording"||state==="scoring")return;
+    state="recording";
+    let stream;
+    try{stream=await ensureMic()}catch(e){
+      state="guide";
+      st().innerHTML='<span class="err">麥克風被擋住了：請按「允許」；若按過不允許，點網址列圖示→網站設定→麥克風→允許，再按「現在就錄音」。</span>';
+      return}
+    if(token!==pageToken)return;
+    guideAudio.pause();
+    st().innerHTML='<span class="turn">🎤 輪到你唸了，大聲唸出來！</span>';
+    const ctx=ensureCtx();
+    try{await ctx.resume()}catch(e){}
+    if(ctx.state!=="running"){state="guide";
+      st().innerHTML='<span class="err">按「現在就錄音」開始錄音喔！</span>';return}
+    const src=ctx.createMediaStreamSource(stream);
+    const proc=ctx.createScriptProcessor(4096,1,1);
+    const chunks=[];let spoke=false,silenceStart=0,stopped=false,maxRms=0;
+    const t0=performance.now();
+    const maxMs=kind==="word"?6000:12000, silenceMs=kind==="word"?1200:1800;
+    proc.onaudioprocess=e=>{
+      if(stopped)return;
+      const d=e.inputBuffer.getChannelData(0);
+      chunks.push(new Float32Array(d));
+      let sum=0;for(let i=0;i<d.length;i++)sum+=d[i]*d[i];
+      const rms=Math.sqrt(sum/d.length);
+      const now=performance.now();
+      if(rms>maxRms)maxRms=rms;
+      // iOS mic level via WebAudio is often very quiet: low, adaptive threshold
+      if(rms>0.008){spoke=true;silenceStart=0}
+      else if(spoke&&rms<Math.max(0.004,maxRms*0.12)){if(!silenceStart)silenceStart=now;
+        if(now-silenceStart>silenceMs)stop()}
+      else silenceStart=0;
+      if(now-t0>maxMs)stop();
+    };
+    const mute=ctx.createGain();mute.gain.value=0;
+    src.connect(proc);proc.connect(mute);mute.connect(ctx.destination);
+    async function stop(){
+      if(stopped)return;stopped=true;
+      proc.onaudioprocess=null;
+      try{src.disconnect();proc.disconnect();mute.disconnect()}catch(e){}
+      const rate=ctx.sampleRate; // keep shared ctx alive for next item
+      if(token!==pageToken)return;
+      const wav=encodeWav(chunks,rate);
+      if(!wav){state="guide";
+        st().innerHTML='<span class="err">沒聽清楚，再唸一次大聲一點喔！</span>';
+        if(auto)setTimeout(()=>{if(token===pageToken&&state==="guide")guideThenRecord()},1200);
+        return}
+      state="scoring";
+      st().innerHTML='<span class="scoring">🤖 AI 評分中…</span>';
+      try{
+        const resp=await fetch(API_BASE+"/api/score",{method:"POST",
+          headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({name,kind,itemId:it.id,target,audioBase64:bytesToB64(wav),mime:"audio/wav"})});
+        const d=await resp.json();
+        if(token!==pageToken)return;
+        if(d.notHeard){state="guide";
+          st().innerHTML='<span class="err">沒聽清楚，再唸一次大聲一點喔！</span>';
+          if(auto)setTimeout(()=>{if(token===pageToken&&state==="guide")guideThenRecord()},1200);
+          return}
+        if(d.error)throw new Error(d.error);
+        {const tw=target.split(/\s+/).length, hw=(d.transcript||"").trim().split(/\s+/).filter(Boolean).length;
+         const halluc=/thank you|thanks for watching|please subscribe/i.test(d.transcript||"")&&!/thank/i.test(target);
+         if(halluc||hw>Math.max(tw*3,tw+10)){state="guide";
+           st().innerHTML='<span class="err">沒聽清楚，再唸一次大聲一點喔！</span>';
+           if(auto)setTimeout(()=>{if(token===pageToken&&state==="guide")guideThenRecord()},1200);
+           return}}
+        prog[kind][it.id]=Math.max(prog[kind][it.id]||0,d.score);save();
+        state="done";
+        const words=target.replace(/[.,!?]/g,"").split(/\s+/);
+        const shown=words.map((w,i)=>{
+          const m=d.perWord&&d.perWord[i]?d.perWord[i].match:1;
+          return m<0.85?`<u class="bad">${esc(w)}</u>`:esc(w)}).join(" ");
+        document.getElementById("result").innerHTML=`
+          <div class="score">${d.score} 分</div>
+          <p style="font-size:22px;font-weight:900;margin:4px">${d.score>=100?"🌟 滿分！太棒了！":d.score>=90?"🎉 唸得很好！":d.score>=80?"👏 很不錯！":"💪 繼續加油！"}</p>
+          <div class="heard"><div class="lab">👂 AI 聽到你唸的是：</div>${esc(d.transcript||"")}</div>
+          <div class="heard"><div class="lab">📖 正確的是（紅底線是再練一次會更棒的字）：</div>${shown}</div>
+          <button class="secondary" id="stay">留在這題再練</button>`;
+        celebrate(d.score);st().innerHTML="";
+        let go=true;
+        const advanceTimer=auto?setTimeout(()=>{
+          if(go&&token===pageToken&&state==="done")recordStage(kind,idx+1)},6000):null;
+        document.getElementById("stay").onclick=()=>{
+          go=false;if(advanceTimer)clearTimeout(advanceTimer);
+          document.getElementById("result").innerHTML="";
+          state="guide";guideThenRecord()};
+      }catch(e){state="guide";
+        st().innerHTML='<span class="err">評分失敗，請檢查網路後再錄一次。<br><small>'+esc(String(e&&e.message||e))+'</small></span>'}
+    }
+  }
+}
+function stageDone(kind){
+  pageToken++;guideAudio.pause();
+  const scores=ITEMS.map(it=>prog[kind][it.id]).filter(s=>s!=null);
+  const avg=scores.length?Math.round(scores.reduce((a,b)=>a+b,0)/scores.length):0;
+  const perfect=scores.filter(s=>s>=100).length;
+  const weak=ITEMS.filter(it=>(prog[kind][it.id]||0)<85).map(it=>it.word);
+  celebrate(avg);
+  app.innerHTML=`<div class="card"><h1 style="font-size:40px">${kind==="word"?"🌪️ 單字":"🎤 句子"}錄完了！</h1>
+   <div class="score">平均 ${avg} 分</div>
+   <p style="font-size:20px;font-weight:700">${avg>=95?"🌟 太厲害了，幾乎完美！":avg>=85?"🎉 唸得很棒！":avg>=75?"👏 很不錯，繼續加油！":"💪 多練習就會進步喔！"}
+   ${perfect?`<br>滿分有 ${perfect} 個！`:""}
+   ${weak.length?`<br>再練一次會更棒：${weak.map(esc).join("、")}`:""}</p>
+   ${kind==="word"?`<button onclick="recordStage('sentence',0)">繼續錄句子 ➡</button>
+   <button class="pale" onclick="recordStage('word',0)">再錄一次單字</button>`
+   :`<button onclick="matching()">🧩 玩配對遊戲</button>
+   <button class="pale" onclick="recordStage('sentence',0)">再錄一次句子</button>`}
+   <p><button class="secondary" onclick="home()">🏠 首頁</button></p></div>`;
+}
+function shuffle(a){return a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1])}
+function matching(){
+  pageToken++;guideAudio.pause();
+  let round=0,totalScore=0;
+  function playRound(){
+    const items=ITEMS.slice(round*8,round*8+8);
+    let sel=null,done=0,mistakes=0;const t0=Date.now();
+    app.innerHTML=`<div class="sticky"><button class="pale" onclick="home()">🏠 首頁</button>
+     🧩 配對遊戲 第 ${round+1}/2 組</div>
+     <p style="text-align:center;font-weight:700">點一張英文卡，再點它的中文卡！</p>
+     <div class="match"><div id="en"></div><div id="zh"></div></div><p class="status" id="st"></p>`;
+    const en=document.getElementById("en"),zh=document.getElementById("zh");
+    shuffle(items).forEach(it=>{const b=document.createElement("button");
+      b.textContent=it.emoji+" "+it.word;b.style.display="block";b.style.width="100%";
+      b.onclick=()=>{guideAudio.src=`audio/${it.id}-word.mp3?v=${ASSET_V}`;guideAudio.play().catch(()=>{});
+        en.querySelectorAll("button").forEach(x=>x.classList.remove("sel"));
+        b.classList.add("sel");sel={it,b}};en.appendChild(b)});
+    shuffle(items).forEach(it=>{const b=document.createElement("button");
+      b.textContent=it.zh;b.style.display="block";b.style.width="100%";
+      b.onclick=()=>{if(!sel)return;
+        if(sel.it.id===it.id){sel.b.classList.add("done");b.classList.add("done");
+          sel.b.disabled=b.disabled=true;done++;sel=null;
+          if(done===items.length){const secs=Math.round((Date.now()-t0)/1000);
+            const s=Math.max(75,100-mistakes*3-Math.max(0,secs-60));totalScore+=s;
+            if(round===0){round=1;playRound()}else finish()}}
+        else{mistakes++;document.getElementById("st").innerHTML="<b>再想想看喔！</b>"}};
+      zh.appendChild(b)});
+  }
+  function finish(){
+    const avg=Math.round(totalScore/2);prog.matching=15;save();celebrate(avg);
+    fetch(API_BASE+"/api/game",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({name,kind:"matching",score:avg,detail:{}})}).catch(()=>{});
+    app.innerHTML=`<div class="card"><h1 style="font-size:40px">🧩 配對完成！</h1><div class="score">${avg} 分</div>
+     <button onclick="listening()">👂 聽音選圖</button>
+     <button class="secondary" onclick="home()">🏠 首頁</button></div>`;
+  }
+  playRound();
+}
+function listening(){
+  pageToken++;guideAudio.pause();
+  const order=shuffle(ITEMS);let i=0,firstTry=0,combo=0,maxCombo=0,points=0;
+  const token=pageToken;
+  function q(){
+    if(token!==pageToken)return;
+    if(i>=order.length)return finish();
+    const it=order[i];let wrong=0,answered=false;
+    const opts=shuffle([it,...shuffle(ITEMS.filter(x=>x.id!==it.id)).slice(0,3)]);
+    app.innerHTML=`<div class="sticky"><button class="pale" onclick="home()">🏠 首頁</button>
+     👂 聽音選圖 ${i+1}/15 · 連擊 ${combo}</div>
+     <p style="text-align:center;font-size:20px;font-weight:700">聽發音，選出正確的圖和中文！</p>
+     <p style="text-align:center"><button class="secondary" id="replay">🔊 再聽一次</button></p>
+     <div class="grid">${opts.map(o=>`<div class="choice" data-id="${o.id}">
+       <div class="emoji">${o.emoji}</div><div>${esc(o.zh)}</div></div>`).join("")}</div>
+     <p class="status" id="st"></p>`;
+    const play=()=>{guideAudio.src=`audio/${it.id}-word.mp3?v=${ASSET_V}`;guideAudio.play().catch(()=>{})};
+    document.getElementById("replay").onclick=play;play();
+    app.querySelectorAll(".choice").forEach(el=>el.onclick=()=>{
+      if(answered)return;
+      if(el.dataset.id===it.id){
+        answered=true;el.classList.add("right");
+        if(wrong===0){firstTry++;combo++;maxCombo=Math.max(maxCombo,combo);points+=25+combo*5}
+        else{combo=0;points+=Math.max(5,25-wrong*10)}
+        document.getElementById("st").innerHTML=`<b>🎉 答對了！${esc(it.word)} ${esc(it.zh)}</b>`;
+        celebrate(90);i++;setTimeout(q,1600);
+      }else{wrong++;el.classList.add("wrong");play()}});
+  }
+  function finish(){
+    const score=Math.max(75,Math.round(firstTry/15*100));prog.listening=15;save();celebrate(score);
+    fetch(API_BASE+"/api/game",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({name,kind:"listening",score,detail:{firstTry,maxCombo,points}})}).catch(()=>{});
+    app.innerHTML=`<div class="card"><h1 style="font-size:40px">👂 聽音選圖完成！</h1><div class="score">${score} 分</div>
+     <p style="font-weight:700">一次答對 ${firstTry}/15 · 最高連擊 ${maxCombo}</p>
+     <button onclick="home()">🏠 回首頁</button></div>`;
+  }
+  q();
+}
+fetch("items.json?v="+ASSET_V,{cache:"no-store"}).then(r=>r.json()).then(d=>{ITEMS=d;home()})
+ .catch(()=>{app.innerHTML='<div class="card"><p class="err">教材載入失敗，請重新整理頁面。</p></div>'});
+</script></body></html>
