@@ -68,7 +68,7 @@ a{color:#e4572e;font-weight:900}
 <canvas id="fx"></canvas><div class="wrap" id="app"></div>
 <script>
 const API_BASE = window.FOOD_IDIOMS_API || "https://food-idioms-score.sharlicewu.workers.dev";
-const ASSET_V="20261226tugboat"; // bump when items/audio change so browsers do not serve stale cache
+const ASSET_V="20261226tugboat2"; // bump when items/audio change so browsers do not serve stale cache
 let ITEMS=[], name=localStorage.getItem("tug_name")||"";
 let prog=JSON.parse(localStorage.getItem("tug_prog")||'{"word":{},"sentence":{},"matching":0,"listening":0,"last":""}');
 const save=()=>{localStorage.setItem("tug_prog",JSON.stringify(prog));localStorage.setItem("tug_name",name)};
@@ -196,23 +196,23 @@ function encodeWav(chunks,sampleRate){
   const buf=new Float32Array(total); let off=0;
   for(const c of chunks){buf.set(c,off);off+=c.length}
   let peak=0; for(let i=0;i<total;i++){const a=Math.abs(buf[i]);if(a>peak)peak=a}
-  if(peak<0.006)return null; // near-silence: do not send to Whisper (it hallucinates)
+  if(peak<0.003)return null; // near-silence: do not send to Whisper (it hallucinates)
   // trim leading/trailing silence (20ms windows), keep 150ms padding
   const win=Math.max(1,Math.floor(sampleRate*0.02)), nw=Math.ceil(total/win);
   const wrms=new Float32Array(nw); let maxRms=0;
   for(let w=0;w<nw;w++){let sum=0;const a=w*win,b=Math.min(total,a+win);
     for(let i=a;i<b;i++)sum+=buf[i]*buf[i];
     wrms[w]=Math.sqrt(sum/Math.max(1,b-a)); if(wrms[w]>maxRms)maxRms=wrms[w]}
-  const thr=Math.max(0.003,maxRms*0.10);
+  const thr=Math.max(0.0015,maxRms*0.08);
   let first=0,last=nw-1;
   while(first<nw&&wrms[first]<=thr)first++;
   while(last>first&&wrms[last]<=thr)last--;
-  const pad=Math.floor(sampleRate*0.15);
+  const pad=Math.floor(sampleRate*0.30);
   const startS=Math.max(0,first*win-pad), endS=Math.min(total,(last+1)*win+pad);
   const seg=buf.subarray(startS,endS);
   // normalize quiet iOS mic level up (cap gain so noise is not blown up)
   const gain=Math.min(16,0.89/peak);
-  const ratio=sampleRate/12000, outLen=Math.floor(seg.length/ratio);
+  const ratio=sampleRate/16000, outLen=Math.floor(seg.length/ratio);
   if(outLen<1600)return null; // <0.1s of audio
   const bytes=new Uint8Array(44+outLen*2), v=new DataView(bytes.buffer);
   const ws=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
@@ -305,7 +305,7 @@ async function recordStage(kind,idx){
     const proc=ctx.createScriptProcessor(4096,1,1);
     const chunks=[];let spoke=false,silenceStart=0,stopped=false,maxRms=0;
     const t0=performance.now();
-    const maxMs=kind==="word"?6000:12000, silenceMs=kind==="word"?1200:1800;
+    const maxMs=kind==="word"?8000:14000, silenceMs=kind==="word"?1600:2000;
     proc.onaudioprocess=e=>{
       if(stopped)return;
       const d=e.inputBuffer.getChannelData(0);
@@ -315,8 +315,8 @@ async function recordStage(kind,idx){
       const now=performance.now();
       if(rms>maxRms)maxRms=rms;
       // iOS mic level via WebAudio is often very quiet: low, adaptive threshold
-      if(rms>0.008){spoke=true;silenceStart=0}
-      else if(spoke&&rms<Math.max(0.004,maxRms*0.12)){if(!silenceStart)silenceStart=now;
+      if(rms>0.004){spoke=true;silenceStart=0}
+      else if(spoke&&rms<Math.max(0.002,maxRms*0.12)){if(!silenceStart)silenceStart=now;
         if(now-silenceStart>silenceMs)stop()}
       else silenceStart=0;
       if(now-t0>maxMs)stop();
