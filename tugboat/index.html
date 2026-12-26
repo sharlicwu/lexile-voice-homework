@@ -74,7 +74,7 @@ a{color:#e4572e;font-weight:900}
 <canvas id="fx"></canvas><div class="wrap" id="app"></div>
 <script>
 const API_BASE = window.FOOD_IDIOMS_API || "https://food-idioms-score.sharlicewu.workers.dev";
-const ASSET_V="20261226tugboat7"; // bump when items/audio change so browsers do not serve stale cache
+const ASSET_V="20261226tugboat8"; // bump when items/audio change so browsers do not serve stale cache
 let ITEMS=[], name=localStorage.getItem("tug_name")||"";
 let prog=JSON.parse(localStorage.getItem("tug_prog")||'{"word":{},"sentence":{},"matching":0,"listening":0,"last":""}');
 const save=()=>{localStorage.setItem("tug_prog",JSON.stringify(prog));localStorage.setItem("tug_name",name)};
@@ -167,7 +167,7 @@ function home(){
       let key=haveSaved?savedKey:prompt("老師密碼");
       if(!key)return;
       setLoading(true);
-      const load=k=>fetch(API_BASE+"/api/teacher?key="+encodeURIComponent(k));
+      const load=k=>fetch(API_BASE+"/api/teacher?limit=200&key="+encodeURIComponent(k));
       let r;
       try{r=await load(key)}
       catch(e){alert("連不上成績後台，請檢查網路再試一次");return}
@@ -183,14 +183,22 @@ function home(){
       else if(!r.ok){alert("連不上成績後台，請檢查網路再試一次");return}
       localStorage.setItem("teacherKey",key);localStorage.setItem("teacherKeyAt",Date.now());
       const d=await r.json(); pageToken++;
-      const all=d.attempts||[], shown=all.slice(0,200);
-      app.innerHTML=`<h1>老師看成績</h1><p style="text-align:center"><button class="pale" onclick="home()">🏠 首頁</button>
-      <a href="${API_BASE}/api/teacher.csv?key=${encodeURIComponent(key)}"><button class="secondary">下載 CSV</button></a></p>
-      <p class="note">共 ${all.length} 筆${all.length>shown.length?`，先顯示最新 ${shown.length} 筆，全部請下載 CSV`:""}</p>`+
-      shown.map(a=>`<div class="card wide" style="text-align:left"><b>${esc(a.name)}</b> ${esc(a.kind)}
+      const shown=d.attempts||[], total=d.total??shown.length;
+      const card=a=>`<div class="card wide" style="text-align:left"><b>${esc(a.name)}</b> ${esc(a.kind)}
         ${esc(a.target||"")} <b>${a.score??""} 分</b><br><small>${new Date(a.ts*1000).toLocaleString()}
         AI 聽到：${esc(a.transcript||"")} ${esc(a.detail||"")}</small>
-        ${a.audioFile?`<br><audio controls preload="none" src="${API_BASE}/api/audio?file=${encodeURIComponent(a.audioFile)}&key=${encodeURIComponent(key)}"></audio>`:""}</div>`).join("");
+        ${a.audioFile?`<br><audio controls preload="none" src="${API_BASE}/api/audio?file=${encodeURIComponent(a.audioFile)}&key=${encodeURIComponent(key)}"></audio>`:""}</div>`;
+      app.innerHTML=`<h1>老師看成績</h1><p style="text-align:center"><button class="pale" onclick="home()">🏠 首頁</button>
+      <a href="${API_BASE}/api/teacher.csv?key=${encodeURIComponent(key)}"><button class="secondary">下載 CSV</button></a></p>
+      <p class="note">共 ${total} 筆${total>shown.length?`，先顯示最新 ${shown.length} 筆，全部請下載 CSV`:""}</p>
+      <div id="scoreList">${shown.slice(0,50).map(card).join("")}</div>`;
+      // Render the rest in chunks so first scores appear at once.
+      let idx=50; const tok=pageToken;
+      const more=()=>{ if(tok!==pageToken||idx>=shown.length)return;
+        const el=document.getElementById("scoreList"); if(!el)return;
+        el.insertAdjacentHTML("beforeend",shown.slice(idx,idx+50).map(card).join(""));
+        idx+=50; if(idx<shown.length)setTimeout(more,30); };
+      if(idx<shown.length)setTimeout(more,30);
     }finally{ window.__teacherBusy=false; setLoading(false); }
   };
 }
