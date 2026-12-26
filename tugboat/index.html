@@ -63,7 +63,7 @@ u.bad{text-decoration-color:#e53935;text-decoration-thickness:5px;text-underline
 .err{color:#c62828;font-weight:900;font-size:19px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:760px;margin:auto}
 .choice{background:#fff;border:4px solid #bfe0f2;border-radius:24px;padding:18px;font-size:20px;font-weight:700;cursor:pointer;text-align:center}
-.choice .emoji{font-size:58px}.choice.wrong{opacity:.35}.choice.right{border-color:#43a047;background:#e8f5e9}
+.choice .emoji{font-size:58px}.choice .en{font-size:17px;font-weight:800;color:#1565c0;margin-top:2px;letter-spacing:.02em}.choice.wrong{opacity:.35}.choice.right{border-color:#43a047;background:#e8f5e9}
 .match{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:760px;margin:auto}
 .match button{background:#fff;color:#1d3557;border:3px solid #bfe0f2;font-size:18px;border-radius:16px;box-shadow:0 3px 0 rgba(0,0,0,.12)}
 .match button.sel{background:#fff3c4;border-color:#f2b705}.match button.done{opacity:.3}
@@ -74,7 +74,7 @@ a{color:#e4572e;font-weight:900}
 <canvas id="fx"></canvas><div class="wrap" id="app"></div>
 <script>
 const API_BASE = window.FOOD_IDIOMS_API || "https://food-idioms-score.sharlicewu.workers.dev";
-const ASSET_V="20261226tugboat5"; // bump when items/audio change so browsers do not serve stale cache
+const ASSET_V="20261226tugboat6"; // bump when items/audio change so browsers do not serve stale cache
 let ITEMS=[], name=localStorage.getItem("tug_name")||"";
 let prog=JSON.parse(localStorage.getItem("tug_prog")||'{"word":{},"sentence":{},"matching":0,"listening":0,"last":""}');
 const save=()=>{localStorage.setItem("tug_prog",JSON.stringify(prog));localStorage.setItem("tug_name",name)};
@@ -458,7 +458,7 @@ function listening(){
      <p style="text-align:center;font-size:20px;font-weight:700">聽發音，選出正確的圖和中文！</p>
      <p style="text-align:center"><button class="secondary" id="replay">🔊 再聽一次</button></p>
      <div class="grid">${opts.map(o=>`<div class="choice" data-id="${o.id}">
-       <div class="emoji">${o.emoji}</div><div>${esc(o.zh)}</div></div>`).join("")}</div>
+       <div class="emoji">${o.emoji}</div><div>${esc(o.zh)}</div><div class="en">${esc(o.word)}</div></div>`).join("")}</div>
      <p class="status" id="st"></p>`;
     const play=()=>{guideAudio.src=`audio/${it.id}-word.mp3?v=${ASSET_V}`;guideAudio.play().catch(()=>{})};
     document.getElementById("replay").onclick=play;play();
