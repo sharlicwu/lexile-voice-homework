@@ -74,7 +74,7 @@ a{color:#e4572e;font-weight:900}
 <canvas id="fx"></canvas><div class="wrap" id="app"></div>
 <script>
 const API_BASE = window.FOOD_IDIOMS_API || "https://food-idioms-score.sharlicewu.workers.dev";
-const ASSET_V="20261226tugboat6"; // bump when items/audio change so browsers do not serve stale cache
+const ASSET_V="20261226tugboat7"; // bump when items/audio change so browsers do not serve stale cache
 let ITEMS=[], name=localStorage.getItem("tug_name")||"";
 let prog=JSON.parse(localStorage.getItem("tug_prog")||'{"word":{},"sentence":{},"matching":0,"listening":0,"last":""}');
 const save=()=>{localStorage.setItem("tug_prog",JSON.stringify(prog));localStorage.setItem("tug_name",name)};
@@ -309,9 +309,10 @@ async function recordStage(kind,idx){
       st().innerHTML='<span class="err">按「現在就錄音」開始錄音喔！</span>';return}
     const src=ctx.createMediaStreamSource(stream);
     const proc=ctx.createScriptProcessor(4096,1,1);
+    fetch(API_BASE+"/",{method:"GET"}).catch(()=>{}); // warm worker while speaking
     const chunks=[];let spoke=false,silenceStart=0,stopped=false,maxRms=0;
     const t0=performance.now();
-    const maxMs=kind==="word"?8000:14000, silenceMs=kind==="word"?1100:1400; // shorter tail: score sooner, still allows child pauses
+    const maxMs=kind==="word"?8000:14000, silenceMs=kind==="word"?750:1100; // Wu 2026-12-26: score+next ASAP; 750ms still > typical intra-word gap
     proc.onaudioprocess=e=>{
       if(stopped)return;
       const d=e.inputBuffer.getChannelData(0);
@@ -378,7 +379,7 @@ async function recordStage(kind,idx){
         celebrate(d.score);st().innerHTML="";
         let go=true;
         const advanceTimer=auto?setTimeout(()=>{
-          if(go&&token===pageToken&&state==="done")recordStage(kind,idx+1)},6000):null;
+          if(go&&token===pageToken&&state==="done")recordStage(kind,idx+1)},kind==="word"?2500:3200):null; // was 6000: kids see score, then move on
         document.getElementById("stay").onclick=()=>{
           go=false;if(advanceTimer)clearTimeout(advanceTimer);
           document.getElementById("result").innerHTML="";
