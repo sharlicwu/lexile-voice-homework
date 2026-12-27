@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta http-equiv="Cache-Control" content="no-cache">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>康軒 B1 L5 單字大冒險</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://food-idioms-score.sharlicewu.workers.dev" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{font-family:"Noto Sans TC",system-ui,sans-serif;margin:0;color:#263238;background:linear-gradient(180deg,#fff3e0,#e8f5e9 55%,#e3f2fd);min-height:100vh}
+.wrap{max-width:1024px;margin:auto;padding:16px 16px 64px}
+.hero{border-radius:32px;box-shadow:0 10px 28px rgba(38,50,56,.18);text-align:center;padding:26px 10px 20px;overflow:hidden;position:relative;
+background:linear-gradient(180deg,#4a148c 0%,#7b1fa2 45%,#ef6c00 100%);color:#fff}
+.hero .monsters{font-size:72px;letter-spacing:14px;filter:drop-shadow(0 8px 8px rgba(0,0,0,.35))}
+.hero .spark{font-size:20px;letter-spacing:16px}
+h1{font-family:"Baloo 2","Noto Sans TC",sans-serif;text-align:center;font-size:46px;font-weight:800;margin:14px 0 0;line-height:1.25}
+.classTitleEn{display:block;font-family:"Noto Serif TC",serif;font-size:13px;font-weight:500;letter-spacing:.16em;color:#ffe0b2;margin-top:4px}
+.subtitle{text-align:center;font-size:16px;font-weight:700;letter-spacing:.1em;color:#5d4037;margin-top:10px}
+.card{background:#fff;border-radius:32px;padding:22px;box-shadow:0 8px 24px rgba(38,50,56,.12);margin:16px auto;max-width:760px;text-align:center}
+label.name{font-size:15px;font-weight:700;letter-spacing:.12em;text-align:left;display:block}
+input#nm{font-family:"Baloo 2",sans-serif;font-size:24px;font-weight:700;padding:13px 16px;border-radius:16px;border:4px solid #ffcc80;background:#fff8e1;width:100%;color:#263238;outline:none;margin-top:8px}
+input#nm:focus{border-color:#ef6c00}
+.prompt{font-size:16px;font-weight:900;letter-spacing:.08em;margin:20px 0 4px}
+.groups{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px;text-align:center}
+.groupCard{background:#fff8e1;border:4px solid #ffcc80;border-radius:24px;padding:16px 8px;box-shadow:0 4px 0 rgba(0,0,0,.12);cursor:pointer}
+.groupCard:active{transform:translateY(2px)}
+.groupCard .mon{font-size:64px;line-height:1.2}
+.groupCard .gname{font-size:19px;font-weight:900}
+.groupCard .mname{font-size:14px;color:#6d4c41;font-weight:700}
+.stages{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px;text-align:left}
+.stage{background:#e8f5e9;border:4px solid transparent;border-radius:24px;padding:16px;box-shadow:0 4px 0 rgba(0,0,0,.12);cursor:pointer}
+.stage:active{transform:translateY(2px)}
+.stage .icon{font-size:36px}
+.stage .row{margin-top:4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.stage .title{font-size:18px;font-weight:900;letter-spacing:.06em}
+.pill{background:#fff;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700}
+.pill.done{background:#c8e6c9;color:#2e7d32}
+.stage small{display:block;color:#546e7a;font-size:13px;line-height:1.8;margin-top:6px}
+.hpwrap{background:#eceff1;border-radius:999px;height:20px;overflow:hidden;border:2px solid #b0bec5;margin:8px 0 4px}
+.hpfill{height:100%;background:linear-gradient(90deg,#e53935,#fb8c00);border-radius:999px;transition:width .6s}
+.hplabel{font-size:13px;font-weight:900;color:#c62828}
+.xpwrap{background:#eceff1;border-radius:999px;height:16px;overflow:hidden;border:2px solid #b0bec5;margin:6px 0}
+.xpfill{height:100%;background:linear-gradient(90deg,#43a047,#c0ca33);transition:width .6s}
+.note{color:#546e7a;font-size:13px;letter-spacing:.04em;text-align:center;margin-top:14px;line-height:1.9}
+button{font-family:inherit;font-size:19px;font-weight:900;padding:13px 24px;border:0;border-radius:999px;background:#ef6c00;color:#fff;cursor:pointer;margin:6px;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+button:active{transform:translateY(2px)}
+button.secondary{background:#fff;color:#263238}
+button.pale{background:#e3f2fd;color:#263238}
+button.navy{background:#263238}
+button:disabled{opacity:.45}
+.micbox{max-width:560px;margin:16px auto;text-align:center}
+.infobox{background:#fff;border-radius:16px;box-shadow:0 4px 14px rgba(38,50,56,.10);padding:14px 16px;font-weight:700;margin-top:12px}
+.warnbox{background:#fff;border:2px solid #e53935;border-radius:16px;padding:14px 16px;font-weight:700;margin:12px auto;max-width:760px;text-align:center}
+.sticky{position:sticky;top:8px;background:#fff;border-radius:24px;padding:8px 14px;z-index:5;text-align:center;box-shadow:0 5px 16px rgba(38,50,56,.15);font-weight:900;max-width:820px;margin:auto}
+.sticky button{font-size:16px;padding:8px 16px;margin:2px}
+.monsterBox{max-width:820px;margin:12px auto 0;background:#fff;border-radius:24px;box-shadow:0 5px 16px rgba(38,50,56,.12);padding:10px 18px;text-align:center;position:relative}
+.monsterBox .mon{font-size:56px;line-height:1.15;display:inline-block;position:relative}
+.monsterBox .mname{font-weight:900;font-size:17px}
+@keyframes hitShake{0%,100%{transform:translateX(0) rotate(0)}20%{transform:translateX(-12px) rotate(-8deg)}45%{transform:translateX(10px) rotate(7deg)}70%{transform:translateX(-6px) rotate(-4deg)}}
+@keyframes roarShake{0%,100%{transform:scale(1)}30%{transform:scale(1.18) rotate(-3deg)}60%{transform:scale(1.12) rotate(3deg)}}
+.mon.hit{animation:hitShake .5s}
+.mon.roar{animation:roarShake .5s}
+.dmg{position:absolute;right:-70px;top:-6px;font-family:"Baloo 2",sans-serif;font-size:30px;font-weight:800;color:#e53935;animation:dmgUp 1s forwards;white-space:nowrap}
+.dmg.crit{color:#ef6c00;font-size:38px}
+@keyframes dmgUp{0%{opacity:0;transform:translateY(8px) scale(.7)}25%{opacity:1}100%{opacity:0;transform:translateY(-42px) scale(1.15)}}
+.word{font-family:"Baloo 2","Noto Sans TC",sans-serif;font-size:46px;font-weight:800;line-height:1.3;color:#d84315}
+.zh{font-size:24px;color:#546e7a;margin:8px;font-weight:700}
+.emoji{font-size:80px;line-height:1.2}
+.score{font-family:"Baloo 2",sans-serif;font-size:64px;font-weight:800;color:#d84315}
+.status{min-height:56px;display:flex;align-items:center;justify-content:center;margin:14px 0;flex-wrap:wrap}
+.turn{display:inline-block;background:#00695c;color:#fff;font-size:26px;font-weight:900;padding:12px 30px;border-radius:999px;box-shadow:0 5px 0 #004d40;animation:pulse 1s infinite}
+.listen{display:inline-block;background:#1565c0;color:#fff;font-size:24px;font-weight:900;padding:12px 30px;border-radius:999px;box-shadow:0 5px 0 #0d47a1}
+.scoring{display:inline-block;background:#6a1b9a;color:#fff;font-size:24px;font-weight:900;padding:12px 30px;border-radius:999px;box-shadow:0 5px 0 #4a148c;animation:pulse 1s infinite}
+.scoring .dots::after{content:"";animation:dots 1.2s steps(4) infinite}
+@keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.heard{background:#fff8e1;border:3px solid #ffb300;border-radius:20px;padding:14px;margin:12px 0;font-size:24px;font-weight:700;line-height:1.5}
+.heard .lab{font-size:16px;color:#546e7a;font-weight:900}
+u.bad{text-decoration-color:#e53935;text-decoration-thickness:5px;text-underline-offset:6px}
+.err{color:#c62828;font-weight:900;font-size:19px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:760px;margin:auto}
+.choice{background:#fff;border:4px solid #ffcc80;border-radius:24px;padding:18px;font-size:22px;font-weight:800;cursor:pointer;text-align:center}
+.choice .emoji{font-size:56px}.choice .en{font-size:18px;font-weight:800;color:#1565c0;margin-top:2px}
+.choice .bigword{font-family:"Baloo 2",sans-serif;font-size:34px;font-weight:800;color:#263238}
+.choice.wrong{opacity:.35}.choice.right{border-color:#43a047;background:#e8f5e9}
+.match{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:760px;margin:auto}
+.match button{background:#fff;color:#263238;border:3px solid #ffcc80;font-size:19px;border-radius:16px;box-shadow:0 3px 0 rgba(0,0,0,.12);display:block;width:100%;margin:0 0 10px}
+.match button.sel{background:#fff3c4;border-color:#ffb300}.match button.done{opacity:.3}
+.slots{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:18px 0;min-height:64px}
+.slot{width:52px;height:64px;border-bottom:6px solid #90a4ae;background:#eceff1;border-radius:12px 12px 0 0;
+ font-family:"Baloo 2",sans-serif;font-size:36px;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.slot.fixed{border-bottom-color:transparent;background:transparent;cursor:default;width:26px;color:#78909c}
+.slot.filled{background:#fff3c4;border-bottom-color:#ef6c00}
+.tiles{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:14px 0}
+.tile{width:58px;height:64px;border-radius:16px;background:#fff;border:4px solid #90caf9;box-shadow:0 4px 0 rgba(0,0,0,.15);
+ font-family:"Baloo 2",sans-serif;font-size:34px;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.tile.used{opacity:.25;pointer-events:none}
+.tile:active{transform:translateY(2px)}
+@keyframes shakeX{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.shake{animation:shakeX .35s}
+.badge{font-size:22px;font-weight:900;color:#2e7d32}
+canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:9}
+a{color:#d84315;font-weight:900}
+table.sum{width:100%;border-collapse:collapse;font-size:15px;margin-top:10px}
+table.sum th,table.sum td{border:1px solid #cfd8dc;padding:6px 4px;text-align:center}
+table.sum th{background:#fff3e0}
+@media(max-width:640px){h1{font-size:34px}.hero .monsters{font-size:50px;letter-spacing:6px}
+ .groups{grid-template-columns:1fr}.groupCard .mon{font-size:52px}
+ .stages{grid-template-columns:1fr}.word{font-size:36px}.turn,.listen,.scoring{font-size:21px}
+ .slot{width:40px;height:54px;font-size:28px}.tile{width:48px;height:56px;font-size:28px}}
+</style></head><body>
+<canvas id="fx"></canvas><div class="wrap" id="app"></div>
+<script>
+const API_BASE = window.FOOD_IDIOMS_API || "https://food-idioms-score.sharlicewu.workers.dev";
+const ASSET_V="20261227b1l5a"; // bump when items/audio change so browsers do not serve stale cache
+const SECTIONS=[
+ {key:"listening",icon:"👂",title:"聽力練習",desc:"聽發音，選出正確的英文單字"},
+ {key:"recording",icon:"🎤",title:"單字錄音",desc:"一頁一個單字，聽完自動錄音、AI 評分"},
+ {key:"matching",icon:"🧩",title:"配對",desc:"英文和中文配成一對，計時挑戰"},
+ {key:"listenZh",icon:"🎧",title:"聽英文選中文",desc:"聽發音，選出正確的中文意思"},
+ {key:"spelling",icon:"🔤",title:"看中文拼出單字",desc:"看中文，點字母拼出英文單字"}];
+let GROUPS=[], ITEMS=[], name=localStorage.getItem("b1l5_name")||"";
+function blankGroup(){return{sections:{listening:{done:false,score:null},
+ recording:{done:false,score:null,scores:{}},matching:{done:false,score:null},
+ listenZh:{done:false,score:null},spelling:{done:false,score:null}},
+ dmg:{listening:0,recording:0,matching:0,listenZh:0,spelling:0},defeated:false}}
+let prog;
+try{prog=JSON.parse(localStorage.getItem("b1l5_prog")||"null")}catch(e){prog=null}
+if(!prog||typeof prog!=="object")prog={xp:0,muted:false,groups:{}};
+if(typeof prog.xp!=="number")prog.xp=0;
+prog.groups=prog.groups||{};
+["g1","g2","g3"].forEach(g=>{const b=blankGroup(),p=prog.groups[g]||{};
+ p.sections=Object.assign(b.sections,p.sections||{});
+ p.sections.recording.scores=p.sections.recording.scores||{};
+ p.dmg=Object.assign(b.dmg,p.dmg||{});p.defeated=!!p.defeated;prog.groups[g]=p});
+const save=()=>{localStorage.setItem("b1l5_prog",JSON.stringify(prog));
+ localStorage.setItem("b1l5_name",name)};
+const app=document.getElementById("app");
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const inApp=/Line\/|FBAN|FBAV|Instagram/i.test(navigator.userAgent);
+let micStream=null, auto=true, pageToken=0, guideAudio=new Audio(), audioCtx=null;
+const attemptCounts={}; // per kind+item, this session: 3rd try earns encouragement score
+guideAudio.preload="auto";
+const groupOf=gid=>GROUPS.find(g=>g.id===gid);
+const itemsOf=gid=>ITEMS.filter(it=>it.group===gid);
+const shuffle=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+function hpOf(gid){const d=prog.groups[gid].dmg;
+ return Math.max(0,100-Object.values(d).reduce((a,v)=>a+Math.min(20,v),0))}
+function sectionsDone(gid){return SECTIONS.filter(s=>prog.groups[gid].sections[s.key].done).length}
+function levelOf(){return Math.floor(prog.xp/200)+1}
+
+function ensureCtx(){
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!audioCtx)audioCtx=new AC();
+  if(audioCtx.state==="suspended")audioCtx.resume().catch(()=>{});
+  return audioCtx;
+}
+async function ensureMic(){
+  if(micStream && micStream.getAudioTracks().some(t=>t.readyState==="live")) return micStream;
+  // iOS Safari: noiseSuppression/echoCancellation can gate quiet speech to near-silence
+  // in WebAudio capture, so keep raw mic + auto gain; guide audio already finished.
+  try{micStream=await navigator.mediaDevices.getUserMedia(
+    {audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true,channelCount:1}})}
+  catch(e){micStream=await navigator.mediaDevices.getUserMedia({audio:true})}
+  return micStream;
+}
+// ---- synthesized sound effects (moderate volume, mutable) ----
+function tone(f0,f1,dur,type,vol,delay){
+  if(prog.muted)return;
+  try{const ctx=ensureCtx(),t=ctx.currentTime+(delay||0);
+   const o=ctx.createOscillator(),g=ctx.createGain();
+   o.type=type||"square";o.frequency.setValueAtTime(f0,t);
+   o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+dur);
+   g.gain.setValueAtTime(vol||0.08,t);
+   g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+   o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+dur+0.02)}catch(e){}
+}
+const sfx={
+ hit:()=>tone(320,80,.16,"square",.09),
+ crit:()=>{tone(520,1040,.14,"square",.09);tone(780,1560,.18,"square",.09,.1);tone(300,60,.22,"sawtooth",.07,.05)},
+ roar:()=>tone(110,55,.35,"sawtooth",.06),
+ ding:()=>tone(880,1320,.15,"sine",.08),
+ win:()=>{[523,659,784,1047].forEach((f,i)=>tone(f,f,.22,"triangle",.1,i*.14))}};
+function celebrate(score){
+  const c=document.getElementById("fx"),x=c.getContext("2d");
+  c.width=innerWidth;c.height=innerHeight;
+  const n=score>=100?170:score>=90?130:score>=80?90:score>=60?50:0; if(!n)return;
+  const ps=Array.from({length:n},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.4,
+    vy:2+Math.random()*3,vx:-1+Math.random()*2,s:6+Math.random()*8,
+    col:["#ef6c00","#ffb300","#43a047","#42a5f5","#ab47bc"][Math.floor(Math.random()*5)],star:score>=100}));
+  const t0=performance.now();
+  (function frame(t){x.clearRect(0,0,c.width,c.height);
+    ps.forEach(p=>{p.y+=p.vy;p.x+=p.vx;x.fillStyle=p.col;
+      if(p.star){x.font=p.s*2+"px serif";x.fillText("⭐",p.x,p.y)}else x.fillRect(p.x,p.y,p.s,p.s*.6)});
+    if(t-t0<2600)requestAnimationFrame(frame);else x.clearRect(0,0,c.width,c.height)})(t0);
+}
+// ---- monster battle: reward only, never punish ----
+// Each section can deal at most 20 damage; 5 sections = 100 HP, so the
+// monster falls exactly when the whole group is complete.
+function monsterHTML(gid){
+  const g=groupOf(gid),hp=hpOf(gid),dead=prog.groups[gid].defeated;
+  return `<div class="monsterBox" id="monsterBox">
+   <span class="mon" id="monsterMon">${dead?"💫":g.monster}</span>
+   <div class="mname">${esc(g.monsterName)}${dead?" 已被打倒！🏆":""}</div>
+   <div class="hpwrap"><div class="hpfill" id="hpFill" style="width:${hp}%"></div></div>
+   <div class="hplabel" id="hpLabel">❤️ HP ${Math.ceil(hp)} / 100</div></div>`;
+}
+function refreshMonster(gid){
+  const hp=hpOf(gid),f=document.getElementById("hpFill"),l=document.getElementById("hpLabel"),
+        m=document.getElementById("monsterMon");
+  if(f)f.style.width=hp+"%";
+  if(l)l.textContent=`❤️ HP ${Math.ceil(hp)} / 100`;
+  if(m&&prog.groups[gid].defeated)m.textContent="💫";
+}
+function attack(gid,section,amount,crit){
+  const p=prog.groups[gid];
+  const dealt=Math.max(0,Math.min(amount,20-(p.dmg[section]||0)));
+  p.dmg[section]=(p.dmg[section]||0)+dealt;
+  prog.xp+=crit?15:10; save();
+  if(crit)sfx.crit();else sfx.hit();
+  const m=document.getElementById("monsterMon");
+  if(m){m.classList.remove("hit","roar");void m.offsetWidth;m.classList.add("hit");
+    const d=document.createElement("span");
+    d.className="dmg"+(crit?" crit":"");
+    d.textContent=(crit?"💥爆擊 -":"⚔️ -")+Math.max(1,Math.round(dealt||amount));
+    m.appendChild(d);setTimeout(()=>d.remove(),1050)}
+  refreshMonster(gid);
+  return dealt;
+}
+function monsterRoar(){sfx.roar();
+  const m=document.getElementById("monsterMon");
+  if(m){m.classList.remove("hit","roar");void m.offsetWidth;m.classList.add("roar")}}
+function checkDefeat(gid){
+  const p=prog.groups[gid];
+  if(!p.defeated&&sectionsDone(gid)===5){
+    p.defeated=true;
+    SECTIONS.forEach(s=>p.dmg[s.key]=20); // HP to exactly 0
+    prog.xp+=100;save();sfx.win();celebrate(100);refreshMonster(gid);
+    return true}
+  return false;
+}
+function defeatBanner(gid){
+  const g=groupOf(gid);
+  return prog.groups[gid].defeated?
+   `<p class="badge">🏆 你打倒了${esc(g.monsterName)}，拿到徽章！</p>`:"";
+}
+function muteBtnHTML(){return `<button class="pale" id="muteBtn">${prog.muted?"🔇 音效關":"🔊 音效開"}</button>`}
+function wireMute(){const b=document.getElementById("muteBtn");if(!b)return;
+ b.onclick=()=>{prog.muted=!prog.muted;save();b.textContent=prog.muted?"🔇 音效關":"🔊 音效開"}}
+function postGame(gid,section,score,detail){
+  fetch(API_BASE+"/api/game",{method:"POST",headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({name,kind:`b1l5-${gid}-${section}`,score,
+    detail:Object.assign({group:gid,section},detail||{})})}).catch(()=>{});
+}
+function sectionFinish(gid,section,score,detail,extraHTML){
+  pageToken++;guideAudio.pause();
+  const p=prog.groups[gid].sections[section];
+  p.done=true;p.score=Math.max(p.score||0,score);save();
+  postGame(gid,section,score,detail);
+  const justDefeated=checkDefeat(gid);
+  celebrate(score);if(score>=80)sfx.ding();
+  const sec=SECTIONS.find(s=>s.key===section);
+  app.innerHTML=`<div class="card"><div class="emoji">${sec.icon}</div>
+   <h1 style="font-size:38px">${esc(sec.title)}完成！</h1>
+   <div class="score">${score} 分</div>${extraHTML||""}
+   ${justDefeated?`<p class="badge">🎉 全部五個練習完成！</p>`:""}${defeatBanner(gid)}
+   ${monsterHTML(gid)}
+   <p><button onclick="groupPage('${gid}')">⚔️ 回到${esc(groupOf(gid).name)}</button>
+   <button class="pale" onclick="startSection('${gid}','${section}')">再玩一次</button></p>
+   <p><button class="secondary" onclick="home()">🏠 首頁</button></p></div>`;
+}
+function startSection(gid,section){
+  ensureCtx();
+  if(section==="listening"||section==="listenZh")return quiz(gid,section);
+  if(section==="recording")return recordStage(gid,0);
+  if(section==="matching")return matching(gid);
+  if(section==="spelling")return spelling(gid);
+}
+function headerHTML(gid,title,sub){
+  return `<div class="sticky"><button class="pale" onclick="groupPage('${gid}')">⬅ ${esc(groupOf(gid).name)}</button>
+   <span>${title} ${sub||""}</span>${muteBtnHTML()}</div>${monsterHTML(gid)}`;
+}
+
+// ================= homepage =================
+function home(){
+  pageToken++;guideAudio.pause();
+  const lv=levelOf(),into=prog.xp%200;
+  app.innerHTML=`<div class="hero"><div class="spark">⭐ ⚔️ ⭐ ⚔️ ⭐</div>
+   <div class="monsters">👹 🐲 👾</div><div class="spark">🗡️ 🛡️ 🗡️ 🛡️ 🗡️</div>
+   <h1>康軒 B1 L5 單字大冒險
+   <span class="classTitleEn">Kang Hsuan B1 Lesson 5 Word Adventure</span></h1></div>
+  <p class="subtitle">打倒三隻怪獸，成為單字勇者！</p>
+  ${inApp?`<div class="warnbox">⚠️ 你現在在 LINE 裡面打開，麥克風可能會被擋住。<br>請點右上角「…」→「用 Safari／Chrome 開啟」再練習喔！</div>`:""}
+  <div class="card"><label class="name">你的英文名字是？</label>
+  <input id="nm" value="${esc(name)}" placeholder="例如：Amy">
+  <p class="prompt">⭐ 勇者等級 Lv.${lv}　經驗值 ${prog.xp} XP</p>
+  <div class="xpwrap"><div class="xpfill" style="width:${into/2}%"></div></div>
+  <p class="prompt">⚔️ 選一組開始冒險（自由選擇，不用照順序）：</p>
+  <div class="groups">${GROUPS.map(g=>{const hp=hpOf(g.id),done=sectionsDone(g.id),
+    dead=prog.groups[g.id].defeated;return `
+   <div class="groupCard" data-g="${g.id}">
+    <div class="mon">${dead?"💫":g.monster}</div>
+    <div class="gname">${esc(g.name)}</div>
+    <div class="mname">${esc(g.monsterName)}${dead?" 🏆已打倒":""}</div>
+    <div class="hpwrap"><div class="hpfill" style="width:${hp}%"></div></div>
+    <div class="hplabel">❤️ HP ${Math.ceil(hp)}/100</div>
+    <div><span class="pill ${done===5?"done":""}">練習 ${done}/5</span></div>
+   </div>`}).join("")}</div>
+  <p class="note">每組 11 個單字、五個練習。答對就攻擊怪獸，錄音 90 分以上是爆擊！
+  答錯不會扣分，放心挑戰。做到一半離開也沒關係，下次用同一台裝置打開可以接著繼續。</p></div>
+  <div class="micbox"><button class="secondary" id="mic">🎤 先測試麥克風</button>${muteBtnHTML()}
+  <p class="note">第一次會跳出「允許麥克風」，按允許就好，錄音會傳給老師看成績。
+  請用 Safari（iPhone）或 Chrome（安卓／電腦）打開，不要在 LINE 裡面開喔！</p>
+  <p class="status" id="st" style="min-height:0"></p>
+  <div class="infobox">🤖 iPhone、iPad、安卓、電腦都可以 AI 評分，錄完音馬上看到分數！</div>
+  <p style="margin-top:26px"><button class="navy" id="teacher">👩‍🏫 老師看成績</button></p>
+  <p class="note"><a href="#" id="reset">換一位學生</a></p></div>`;
+  wireMute();
+  document.getElementById("mic").onclick=async()=>{
+    name=document.getElementById("nm").value.trim();save();
+    const st=document.getElementById("st");
+    try{ensureCtx();await ensureMic();st.innerHTML="<b>✅ 麥克風可以用！選一組開始冒險吧</b>"}
+    catch(e){st.innerHTML='<span class="err">麥克風被擋住了，請按「允許」；若按過不允許，到瀏覽器網站設定把麥克風改成允許。</span>'}};
+  app.querySelectorAll(".groupCard").forEach(el=>el.onclick=()=>{
+    name=document.getElementById("nm").value.trim();
+    if(!name){alert("先輸入英文名字喔");return} save();ensureCtx();
+    groupPage(el.dataset.g)});
+  document.getElementById("reset").onclick=e=>{e.preventDefault();
+    if(confirm("換一位學生？進度會清除")){name="";prog={xp:0,muted:prog.muted,groups:{}};
+      ["g1","g2","g3"].forEach(g=>prog.groups[g]=blankGroup());save();home()}};
+  document.getElementById("teacher").onclick=teacherEntry;
+}
+function groupPage(gid){
+  pageToken++;guideAudio.pause();
+  const g=groupOf(gid),p=prog.groups[gid];
+  app.innerHTML=`<div class="sticky"><button class="pale" onclick="home()">🏠 首頁</button>
+   <span>⚔️ ${esc(g.name)}</span>${muteBtnHTML()}</div>
+  ${monsterHTML(gid)}${defeatBanner(gid)}
+  <div class="card"><p class="prompt" style="margin-top:0">選一個練習攻擊${esc(g.monsterName)}！</p>
+  <div class="stages">${SECTIONS.map(s=>{const st=p.sections[s.key];
+    const pill=s.key==="recording"
+      ?`${Object.keys(st.scores).length}/11${st.score!=null?" · 平均 "+st.score:""}`
+      :(st.done?`✅ ${st.score} 分`:"還沒玩");
+    return `<div class="stage" data-s="${s.key}"><div class="icon">${s.icon}</div>
+     <div class="row"><span class="title">${esc(s.title)}</span>
+     <span class="pill ${st.done?"done":""}">${pill}</span></div>
+     <small>${esc(s.desc)}</small></div>`}).join("")}</div>
+  <p class="note">五個練習全部完成，就能打倒${esc(g.monsterName)}拿到徽章！</p></div>`;
+  wireMute();
+  app.querySelectorAll(".stage").forEach(el=>el.onclick=()=>startSection(gid,el.dataset.s));
+}
+
+// ================= teacher area =================
+function teacherEntry(){
+  // Inline password form (prompt() failed for Wu before); key shared with
+  // the other packs on this device for 12 hours.
+  const savedKey=localStorage.getItem("teacherKey"),
+        savedAt=+localStorage.getItem("teacherKeyAt")||0;
+  if(savedKey&&Date.now()-savedAt<12*3600*1000){loadTeacher(savedKey);return}
+  showTeacherLogin("");
+}
+function showTeacherLogin(msg){
+  pageToken++;guideAudio.pause();
+  app.innerHTML=`<div class="card"><h1 style="font-size:36px">👩‍🏫 老師看成績</h1>
+  <p class="note">請輸入老師密碼（這台裝置 12 小時內不用再輸）</p>
+  ${msg?`<p class="status"><span class="err">${esc(msg)}</span></p>`:""}
+  <p><input type="password" id="teacherPw" autocomplete="current-password"
+    style="font-size:20px;padding:12px 16px;border:2px solid #b0bec5;border-radius:14px;width:min(320px,85%);text-align:center"></p>
+  <p><button id="teacherGo">確認</button>
+  <button class="pale" id="teacherCancel">取消</button></p></div>`;
+  const pw=document.getElementById("teacherPw");pw.focus();
+  const go=()=>{const k=pw.value.trim();
+    if(!k){showTeacherLogin("請先輸入密碼喔");return}loadTeacher(k)};
+  document.getElementById("teacherGo").onclick=go;
+  pw.onkeydown=e=>{if(e.key==="Enter")go()};
+  document.getElementById("teacherCancel").onclick=()=>home();
+}
+async function loadTeacher(key){
+  if(window.__teacherBusy)return;
+  window.__teacherBusy=true;pageToken++;
+  app.innerHTML=`<div class="card"><h1 style="font-size:36px">👩‍🏫 老師看成績</h1>
+  <p class="status"><span class="scoring">⏳ 載入成績中，請稍等…</span></p></div>`;
+  try{
+    let r;
+    try{r=await fetch(API_BASE+"/api/teacher?limit=1000&key="+encodeURIComponent(key))}
+    catch(e){showTeacherLogin("連不上成績後台，請檢查網路再試一次");return}
+    if(r.status===403){localStorage.removeItem("teacherKey");
+      localStorage.removeItem("teacherKeyAt");
+      showTeacherLogin("密碼不對，請再輸入一次");return}
+    if(!r.ok){showTeacherLogin("連不上成績後台，請檢查網路再試一次");return}
+    localStorage.setItem("teacherKey",key);
+    localStorage.setItem("teacherKeyAt",Date.now());
+    const d=await r.json();
+    const all=(d.attempts||[]).filter(a=>
+      String(a.kind||"").startsWith("b1l5")||String(a.itemId||"").startsWith("b1l5"));
+    // per-student summary: latest game score per group+section,
+    // recording = latest score per item
+    const students={};
+    all.forEach(a=>{const s=students[a.name]=students[a.name]||{games:{},rec:{}};
+      if(a.itemId&&String(a.itemId).startsWith("b1l5")){
+        if(!(a.itemId in s.rec))s.rec[a.itemId]=a.score;
+      }else if(!(a.kind in s.games))s.games[a.kind]=a.score});
+    const secName={listening:"聽力",recording:"錄音",matching:"配對",listenZh:"聽選中文",spelling:"拼字"};
+    const sumRows=Object.keys(students).sort().map(nm=>{const s=students[nm];
+      const recIds=Object.keys(s.rec);
+      const recAvg=recIds.length?Math.round(recIds.reduce((a,id)=>a+s.rec[id],0)/recIds.length):null;
+      const cells=["g1","g2","g3"].map(gid=>SECTIONS.map(sec=>{
+        if(sec.key==="recording"){
+          const ids=recIds.filter(id=>itemsOf(gid).some(it=>it.id===id));
+          return ids.length?`${Math.round(ids.reduce((a,id)=>a+s.rec[id],0)/ids.length)}(${ids.length}/11)`:"—"}
+        const v=s.games[`b1l5-${gid}-${sec.key}`];return v==null?"—":v}).join(" / ")).join("</td><td>");
+      return `<tr><td><b>${esc(nm)}</b></td><td>${cells}</td>
+       <td>${recAvg==null?"—":recAvg+"（"+recIds.length+"/33）"}</td></tr>`}).join("");
+    const shown=all.slice(0,200);
+    app.innerHTML=`<h1>老師看成績（B1 L5）</h1>
+    <p style="text-align:center"><button class="pale" onclick="home()">🏠 首頁</button>
+    <button class="secondary" id="csvBtn">下載 CSV（本課）</button></p>
+    <div class="card" style="max-width:960px"><b>學生總覽</b>
+    <p class="note">每組依序：${SECTIONS.map(s=>secName[s.key]).join(" / ")}；錄音顯示平均（完成數）</p>
+    <div style="overflow-x:auto"><table class="sum"><tr><th>學生</th>
+    <th>第1組 星期與時間</th><th>第2組 生活日常</th><th>第3組 動作與常用字</th>
+    <th>錄音總平均</th></tr>${sumRows||'<tr><td colspan="5">還沒有成績</td></tr>'}</table></div></div>
+    <p class="note">共 ${all.length} 筆${all.length>shown.length?`，先顯示最新 ${shown.length} 筆，全部請下載 CSV`:""}</p>`+
+    shown.map(a=>`<div class="card" style="max-width:860px;text-align:left"><b>${esc(a.name)}</b> ${esc(a.kind)}
+      ${esc(a.target||"")} <b>${a.score??""} 分</b><br><small>${new Date(a.ts*1000).toLocaleString()}
+      ${a.transcript?"AI 聽到："+esc(a.transcript):""} ${esc(a.detail||"")}</small>
+      ${a.audioFile?`<br><audio controls preload="none" src="${API_BASE}/api/audio?file=${encodeURIComponent(a.audioFile)}&key=${encodeURIComponent(key)}"></audio>`:""}</div>`).join("");
+    document.getElementById("csvBtn").onclick=()=>{
+      const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;
+      const csv="﻿time,name,kind,item,target,transcript,score,detail\n"+
+        all.map(a=>[new Date(a.ts*1000).toISOString(),a.name,a.kind,a.itemId,
+          a.target,a.transcript,a.score,a.detail].map(q).join(",")).join("\n");
+      const aEl=document.createElement("a");
+      aEl.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
+      aEl.download="b1-l5-scores.csv";aEl.click();
+      setTimeout(()=>URL.revokeObjectURL(aEl.href),4000)};
+  }catch(e){showTeacherLogin("載入失敗，請再試一次")}
+  finally{window.__teacherBusy=false}
+}
+
+// ---- WAV recording (PCM): same proven format as tugboat pack ----
+// Resampled rate MUST match the 16000 Hz WAV header (a 12000 typo once
+// made the recognizer mishear everything).
+function encodeWav(chunks,sampleRate){
+  const total=chunks.reduce((a,c)=>a+c.length,0);
+  if(!total)return null;
+  const buf=new Float32Array(total);let off=0;
+  for(const c of chunks){buf.set(c,off);off+=c.length}
+  let peak=0;for(let i=0;i<total;i++){const a=Math.abs(buf[i]);if(a>peak)peak=a}
+  if(peak<0.003)return null; // near-silence: do not send to Whisper (it hallucinates)
+  const win=Math.max(1,Math.floor(sampleRate*0.02)),nw=Math.ceil(total/win);
+  const wrms=new Float32Array(nw);let maxRms=0;
+  for(let w=0;w<nw;w++){let sum=0;const a=w*win,b=Math.min(total,a+win);
+    for(let i=a;i<b;i++)sum+=buf[i]*buf[i];
+    wrms[w]=Math.sqrt(sum/Math.max(1,b-a));if(wrms[w]>maxRms)maxRms=wrms[w]}
+  const thr=Math.max(0.0015,maxRms*0.08);
+  let first=0,last=nw-1;
+  while(first<nw&&wrms[first]<=thr)first++;
+  while(last>first&&wrms[last]<=thr)last--;
+  const pad=Math.floor(sampleRate*0.20);
+  const startS=Math.max(0,first*win-pad),endS=Math.min(total,(last+1)*win+pad);
+  const seg=buf.subarray(startS,endS);
+  const gain=Math.min(16,0.89/peak);
+  const ratio=sampleRate/16000,outLen=Math.floor(seg.length/ratio);
+  if(outLen<1600)return null; // <0.1s of audio
+  const bytes=new Uint8Array(44+outLen*2),v=new DataView(bytes.buffer);
+  const ws=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+  ws(0,"RIFF");v.setUint32(4,36+outLen*2,true);ws(8,"WAVEfmt ");
+  v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,16000,true);v.setUint32(28,32000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);
+  ws(36,"data");v.setUint32(40,outLen*2,true);
+  for(let i=0;i<outLen;i++){
+    const a=Math.floor(i*ratio),b=Math.max(a+1,Math.floor((i+1)*ratio));
+    let sum=0;for(let j=a;j<b&&j<seg.length;j++)sum+=seg[j];
+    const smp=Math.max(-1,Math.min(1,(sum/(b-a))*gain));
+    v.setInt16(44+i*2,smp<0?smp*0x8000:smp*0x7FFF,true);
+  }
+  return bytes;
+}
+function bytesToB64(bytes){
+  let s="";const CH=0x8000;
+  for(let i=0;i<bytes.length;i+=CH)s+=String.fromCharCode.apply(null,bytes.subarray(i,i+CH));
+  return btoa(s);
+}
+
+// ================= 單字錄音 =================
+async function recordStage(gid,idx){
+  const items=itemsOf(gid);
+  if(idx>=items.length)return recordingDone(gid);
+  const token=++pageToken;
+  const it=items[idx],target=it.word,kind=`b1l5-${gid}-word`;
+  let state="guide",flow=0,cancelRec=null,advanceTimer=null;
+  app.innerHTML=`<div class="sticky"><button class="pale" id="homeBtn">⬅ ${esc(groupOf(gid).name)}</button>
+    <span>🎤 單字錄音 ${idx+1}/11</span>
+    <label><input type="checkbox" id="auto" ${auto?"checked":""}> 🤖 全自動</label>${muteBtnHTML()}</div>
+   ${monsterHTML(gid)}
+   ${inApp?`<div class="warnbox">⚠️ 在 LINE 裡面麥克風可能被擋，請用 Safari／Chrome 開啟。</div>`:""}
+   <div class="card"><div class="emoji">${it.emoji}</div>
+   <div class="word">${esc(target)}</div>
+   <div class="zh">${esc(it.zh)}</div>
+   <div class="status" id="st"><span class="listen">🔊 先聽老師唸…</span></div><div id="result"></div>
+   <p><button class="secondary" id="replay">🔊 再聽一次</button>
+   <button id="rec">🎤 現在就錄音</button></p>
+   <p><button class="pale" ${idx===0?"disabled":""} id="prev">⬅ 上一個</button>
+   <button class="pale" id="next">下一個 ➡</button></p></div>`;
+  wireMute();
+  const st=()=>document.getElementById("st");
+  const leave=fn=>{flow++;if(cancelRec)cancelRec();cancelRec=null;
+    if(advanceTimer)clearTimeout(advanceTimer);guideAudio.pause();fn()};
+  document.getElementById("auto").onchange=e=>auto=e.target.checked;
+  document.getElementById("homeBtn").onclick=()=>leave(()=>groupPage(gid));
+  document.getElementById("prev").onclick=()=>{if(state!=="scoring")leave(()=>recordStage(gid,idx-1))};
+  document.getElementById("next").onclick=()=>{if(state!=="scoring")leave(()=>recordStage(gid,idx+1))};
+  function playGuide(myFlow){
+    return new Promise(resolve=>{
+      guideAudio.pause();
+      guideAudio.src=`audio/${it.id}-word.mp3?v=${ASSET_V}`;
+      let done=false;
+      const finish=ok=>{if(done)return;done=true;clearTimeout(timer);
+        if(myFlow===flow)guideAudio.onended=null;resolve(ok&&myFlow===flow)};
+      const timer=setTimeout(()=>finish(true),20000);
+      guideAudio.onended=()=>finish(true);
+      guideAudio.play().catch(()=>finish(false));
+    });
+  }
+  async function guideThenRecord(){
+    const myFlow=++flow;
+    if(token!==pageToken)return;
+    state="guide";
+    st().innerHTML='<span class="listen">🔊 先聽老師唸…</span>';
+    const ok=await playGuide(myFlow);
+    if(token!==pageToken||myFlow!==flow||state!=="guide")return;
+    if(!ok){st().innerHTML='<span class="err">按「再聽一次」聽老師唸，聽完會自動錄音喔！</span>';return}
+    if(auto){await new Promise(r=>setTimeout(r,350));
+      if(token===pageToken&&myFlow===flow&&state==="guide")doRecord(myFlow)}
+    else st().innerHTML='<span class="turn">🎤 按「現在就錄音」開始</span>';
+  }
+  document.getElementById("replay").onclick=()=>{
+    if(state==="scoring")return; // already submitted; brief wait for score
+    // Replay anytime, even mid-recording: discard partial capture
+    // (never scored, guide voice never recorded), replay, re-record.
+    flow++;if(cancelRec)cancelRec();cancelRec=null;
+    if(advanceTimer)clearTimeout(advanceTimer);
+    document.getElementById("result").innerHTML="";
+    state="guide";guideThenRecord()};
+  document.getElementById("rec").onclick=()=>{
+    if(state!=="recording"&&state!=="scoring"){
+      ensureCtx();flow++;guideAudio.pause();state="guide";doRecord(flow)}};
+  guideThenRecord();
+
+  async function doRecord(myFlow){
+    if(token!==pageToken||myFlow!==flow||state==="recording"||state==="scoring")return;
+    state="recording";
+    let stream;
+    try{stream=await ensureMic()}catch(e){
+      state="guide";
+      st().innerHTML='<span class="err">麥克風被擋住了：請按「允許」；若按過不允許，點網址列圖示→網站設定→麥克風→允許，再按「現在就錄音」。</span>';
+      return}
+    if(token!==pageToken||myFlow!==flow)return;
+    guideAudio.pause();
+    st().innerHTML='<span class="turn">🎤 現在錄音中，大聲唸出來！</span>';
+    const ctx=ensureCtx();
+    try{await ctx.resume()}catch(e){}
+    if(myFlow!==flow)return;
+    if(ctx.state!=="running"){state="guide";
+      st().innerHTML='<span class="err">按「現在就錄音」開始錄音喔！</span>';return}
+    const src=ctx.createMediaStreamSource(stream);
+    const proc=ctx.createScriptProcessor(4096,1,1);
+    fetch(API_BASE+"/",{method:"GET"}).catch(()=>{}); // warm worker while speaking
+    const chunks=[];let spoke=false,silenceStart=0,stopped=false,maxRms=0;
+    const mute=ctx.createGain();mute.gain.value=0;
+    cancelRec=()=>{stopped=true;chunks.length=0;
+      try{proc.onaudioprocess=null;src.disconnect();proc.disconnect();mute.disconnect()}catch(e){}};
+    const t0=performance.now();
+    const maxMs=8000,silenceMs=750;
+    proc.onaudioprocess=e=>{
+      if(stopped)return;
+      const d=e.inputBuffer.getChannelData(0);
+      chunks.push(new Float32Array(d));
+      let sum=0;for(let i=0;i<d.length;i++)sum+=d[i]*d[i];
+      const rms=Math.sqrt(sum/d.length);
+      const now=performance.now();
+      if(rms>maxRms)maxRms=rms;
+      if(rms>0.004){spoke=true;silenceStart=0}
+      else if(spoke&&rms<Math.max(0.002,maxRms*0.12)){
+        if(!silenceStart)silenceStart=now;
+        if(now-silenceStart>silenceMs)stop()}
+      else silenceStart=0;
+      if(now-t0>maxMs)stop();
+    };
+    src.connect(proc);proc.connect(mute);mute.connect(ctx.destination);
+    async function stop(){
+      if(stopped)return;stopped=true;
+      proc.onaudioprocess=null;
+      try{src.disconnect();proc.disconnect();mute.disconnect()}catch(e){}
+      const rate=ctx.sampleRate; // keep shared ctx alive for next item
+      cancelRec=null;
+      if(token!==pageToken||myFlow!==flow)return;
+      state="scoring";
+      st().innerHTML='<span class="scoring">🤖 AI 評分中<span class="dots"></span></span>';
+      const wav=encodeWav(chunks,rate);
+      const retryMsg=()=>{state="guide";
+        st().innerHTML='<span class="err">沒聽清楚，再唸一次大聲一點喔！</span>';
+        if(auto)setTimeout(()=>{if(token===pageToken&&state==="guide")guideThenRecord()},1200)};
+      if(!wav){retryMsg();return}
+      const attKey=kind+":"+it.id;
+      attemptCounts[attKey]=(attemptCounts[attKey]||0)+1;
+      const attempt=attemptCounts[attKey];
+      try{
+        const resp=await fetch(API_BASE+"/api/score",{method:"POST",
+          headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({name,kind,itemId:it.id,target,attempt,
+            audioBase64:bytesToB64(wav),mime:"audio/wav"})});
+        const d=await resp.json();
+        if(token!==pageToken||myFlow!==flow)return;
+        if(d.notHeard){attemptCounts[attKey]--;retryMsg();return}
+        if(d.error)throw new Error(d.error);
+        const tw=target.split(/\s+/).length,
+              hw=(d.transcript||"").trim().split(/\s+/).filter(Boolean).length;
+        const halluc=(/thank you|thanks for watching|please subscribe/i.test(d.transcript||"")&&!/thank/i.test(target))
+          ||/read aloud by a child|english words read aloud/i.test(d.transcript||""); // silence echoing the recognizer prompt
+        if(halluc||hw>Math.max(tw*3,tw+10)){attemptCounts[attKey]--;retryMsg();return}
+        const rec=prog.groups[gid].sections.recording;
+        const prevBest=rec.scores[it.id]||0;
+        rec.scores[it.id]=Math.max(prevBest,d.score);save();
+        // attack only on first score / improvement (no farming one word)
+        if(d.score>prevBest){
+          const base=20/11;
+          if(d.score>=90)attack(gid,"recording",base*1.5,true);
+          else if(d.score>=80)attack(gid,"recording",base,false);
+          else attack(gid,"recording",base*0.5,false);
+        }
+        state="done";
+        const words=target.replace(/[.,!?]/g,"").split(/\s+/);
+        const shown=words.map((w,i)=>{
+          const m=d.perWord&&d.perWord[i]?d.perWord[i].match:1;
+          return m<0.85?`<u class="bad">${esc(w)}</u>`:esc(w)}).join(" ");
+        document.getElementById("result").innerHTML=`
+          <div class="score">${d.score} 分</div>
+          <p style="font-size:22px;font-weight:900;margin:4px">${d.encouraged?"💖 你很努力，給你鼓勵分！":d.score>=100?"🌟 滿分！太棒了！":d.score>=90?"💥 爆擊！唸得很好！":d.score>=80?"⚔️ 攻擊成功，很不錯！":"💪 打到怪獸了，繼續加油！"}</p>
+          <div class="heard"><div class="lab">👂 AI 聽到你唸的是：</div>${esc(d.transcript||"")}</div>
+          <div class="heard"><div class="lab">📖 正確的是（紅底線是再練一次會更棒的字）：</div>${shown}</div>
+          <button class="secondary" id="stay">留在這題再練</button>`;
+        celebrate(d.score);st().innerHTML="";
+        let go=true;
+        advanceTimer=auto?setTimeout(()=>{
+          if(go&&token===pageToken&&state==="done")recordStage(gid,idx+1)},2500):null;
+        document.getElementById("stay").onclick=()=>{
+          go=false;if(advanceTimer)clearTimeout(advanceTimer);
+          document.getElementById("result").innerHTML="";
+          state="guide";guideThenRecord()};
+      }catch(e){attemptCounts[attKey]--;state="guide";
+        st().innerHTML='<span class="err">評分失敗，請檢查網路後再錄一次。<br><small>'+esc(String(e&&e.message||e))+'</small></span>'}
+    }
+  }
+}
+function recordingDone(gid){
+  pageToken++;guideAudio.pause();
+  const items=itemsOf(gid),rec=prog.groups[gid].sections.recording;
+  const missing=items.filter(it=>rec.scores[it.id]==null);
+  if(missing.length){
+    app.innerHTML=`<div class="card"><div class="emoji">🎤</div>
+     <h1 style="font-size:36px">還差 ${missing.length} 個單字！</h1>
+     <p style="font-size:19px;font-weight:700">還沒錄：${missing.map(it=>esc(it.word)).join("、")}</p>
+     ${monsterHTML(gid)}
+     <p><button onclick="recordStage('${gid}',${items.indexOf(missing[0])})">繼續錄 ➡</button>
+     <button class="secondary" onclick="groupPage('${gid}')">⬅ 回${esc(groupOf(gid).name)}</button></p></div>`;
+    return;
+  }
+  const scores=items.map(it=>rec.scores[it.id]);
+  const avg=Math.round(scores.reduce((a,b)=>a+b,0)/scores.length);
+  const perfect=scores.filter(s=>s>=100).length;
+  const weak=items.filter(it=>(rec.scores[it.id]||0)<85).map(it=>it.word);
+  sectionFinish(gid,"recording",avg,{scores:Object.fromEntries(items.map(it=>[it.word,rec.scores[it.id]]))},
+   `<p style="font-size:20px;font-weight:700">${avg>=95?"🌟 太厲害了，幾乎完美！":avg>=85?"🎉 唸得很棒！":avg>=75?"👏 很不錯，繼續加油！":"💪 多練習就會進步喔！"}
+    ${perfect?`<br>滿分有 ${perfect} 個！`:""}
+    ${weak.length?`<br>再練一次會更棒：${weak.map(esc).join("、")}`:""}</p>`);
+}
+
+// ================= 聽力練習 / 聽英文選中文 =================
+function quiz(gid,section){
+  const items=itemsOf(gid),order=shuffle(items);
+  const token=++pageToken;guideAudio.pause();
+  let i=0,firstTry=0,combo=0,maxCombo=0;const t0=Date.now();
+  const isListen=section==="listening";
+  function q(){
+    if(token!==pageToken)return;
+    if(i>=order.length){
+      const score=Math.round(firstTry/items.length*100);
+      return sectionFinish(gid,section,score,
+        {correct:firstTry,total:items.length,maxCombo,
+         secs:Math.round((Date.now()-t0)/1000)},
+        `<p style="font-size:20px;font-weight:700">一次答對 ${firstTry}/${items.length} · 最高連擊 ${maxCombo}</p>`);
+    }
+    const it=order[i];let wrong=0,answered=false;
+    const opts=shuffle([it,...shuffle(items.filter(x=>x.id!==it.id)).slice(0,3)]);
+    app.innerHTML=headerHTML(gid,isListen?"👂 聽力練習":"🎧 聽英文選中文",
+      `${i+1}/${items.length} · 連擊 ${combo}`)+`
+     <p style="text-align:center;font-size:21px;font-weight:900;margin:16px 0 4px">
+      ${isListen?"聽發音，選出正確的英文單字！":"聽發音，選出正確的中文意思！"}</p>
+     <p style="text-align:center"><button class="secondary" id="replay">🔊 再聽一次</button></p>
+     <div class="grid">${opts.map(o=>isListen
+       ?`<div class="choice" data-id="${o.id}"><div class="bigword">${esc(o.word)}</div></div>`
+       :`<div class="choice" data-id="${o.id}"><div class="emoji">${o.emoji}</div>
+         <div>${esc(o.zh)}</div><div class="en">${esc(o.word)}</div></div>`).join("")}</div>
+     <p class="status" id="st"></p>`;
+    wireMute();
+    const play=()=>{guideAudio.src=`audio/${it.id}-word.mp3?v=${ASSET_V}`;
+      guideAudio.play().catch(()=>{})};
+    document.getElementById("replay").onclick=play;play();
+    app.querySelectorAll(".choice").forEach(el=>el.onclick=()=>{
+      if(answered||el.classList.contains("wrong"))return;
+      if(el.dataset.id===it.id){
+        answered=true;el.classList.add("right");
+        if(wrong===0){firstTry++;combo++;maxCombo=Math.max(maxCombo,combo)}
+        else combo=0;
+        attack(gid,section,(20/items.length)*(wrong===0?1:0.6)*(combo>=3?1.5:1),combo>=3);
+        document.getElementById("st").innerHTML=
+          `<b style="font-size:21px">🎉 答對了！${esc(it.word)} ${esc(it.zh)}${combo>=3?" 🔥連擊 "+combo:""}</b>`;
+        celebrate(90);i++;setTimeout(q,1500);
+      }else{wrong++;combo=0;el.classList.add("wrong");monsterRoar();
+        document.getElementById("st").innerHTML="<b>怪獸吼了一聲，再想想看喔！</b>";play()}});
+  }
+  q();
+}
+
+// ================= 配對 =================
+function matching(gid){
+  const items=itemsOf(gid),token=++pageToken;guideAudio.pause();
+  let round=0,mistakes=0;const t0=Date.now();let timerInt=null;
+  const rounds=[items.slice(0,6),items.slice(6,11)];
+  function playRound(){
+    if(token!==pageToken)return;
+    const roundItems=rounds[round];
+    let sel=null,done=0;
+    app.innerHTML=headerHTML(gid,"🧩 配對",`第 ${round+1}/2 輪 · ⏱️ <span id="timer">0</span> 秒 · 錯誤 ${mistakes}`)+`
+     <p style="text-align:center;font-weight:900;font-size:19px">點一張英文卡，再點它的中文卡！</p>
+     <div class="match"><div id="en"></div><div id="zh"></div></div>
+     <p class="status" id="st"></p>`;
+    wireMute();
+    clearInterval(timerInt);
+    timerInt=setInterval(()=>{const el=document.getElementById("timer");
+      if(!el||token!==pageToken){clearInterval(timerInt);return}
+      el.textContent=Math.round((Date.now()-t0)/1000)},500);
+    const en=document.getElementById("en"),zh=document.getElementById("zh");
+    shuffle(roundItems).forEach(it=>{const b=document.createElement("button");
+      b.textContent=it.emoji+" "+it.word;
+      b.onclick=()=>{guideAudio.src=`audio/${it.id}-word.mp3?v=${ASSET_V}`;
+        guideAudio.play().catch(()=>{});
+        en.querySelectorAll("button").forEach(x=>x.classList.remove("sel"));
+        b.classList.add("sel");sel={it,b}};en.appendChild(b)});
+    shuffle(roundItems).forEach(it=>{const b=document.createElement("button");
+      b.textContent=it.zh;
+      b.onclick=()=>{if(!sel||b.disabled)return;
+        if(sel.it.id===it.id){sel.b.classList.add("done");b.classList.add("done");
+          sel.b.disabled=b.disabled=true;done++;sel=null;
+          attack(gid,"matching",20/items.length,false);
+          document.getElementById("st").innerHTML="<b>⚔️ 配對成功，打到怪獸了！</b>";
+          if(done===roundItems.length){
+            if(round===0){round=1;setTimeout(playRound,700)}
+            else{clearInterval(timerInt);
+              const secs=Math.round((Date.now()-t0)/1000);
+              const timePenalty=secs>120?Math.min(15,Math.floor((secs-120)/10)):0;
+              const score=Math.max(60,100-mistakes*3-timePenalty);
+              sectionFinish(gid,"matching",score,{mistakes,secs,total:items.length},
+               `<p style="font-size:20px;font-weight:700">⏱️ 用了 ${secs} 秒 · 錯誤 ${mistakes} 次</p>`)}}}
+        else{mistakes++;monsterRoar();
+          document.getElementById("st").innerHTML=`<b>再想想看喔！（錯誤 ${mistakes} 次）</b>`}};
+      zh.appendChild(b)});
+  }
+  playRound();
+}
+
+// ================= 看中文拼出單字 =================
+function spelling(gid){
+  const items=itemsOf(gid),order=shuffle(items);
+  const token=++pageToken;guideAudio.pause();
+  let i=0,firstTry=0,combo=0,maxCombo=0;const t0=Date.now();
+  function q(){
+    if(token!==pageToken)return;
+    if(i>=order.length){
+      const score=Math.round(firstTry/items.length*100);
+      return sectionFinish(gid,"spelling",score,
+        {correct:firstTry,total:items.length,maxCombo,
+         secs:Math.round((Date.now()-t0)/1000)},
+        `<p style="font-size:20px;font-weight:700">一次拼對 ${firstTry}/${items.length} · 最高連擊 ${maxCombo}</p>`);
+    }
+    const it=order[i];let wrong=0,answered=false;
+    const chars=[...it.word]; // spaces / apostrophe are pre-placed
+    const letters=chars.filter(c=>/[A-Za-z]/.test(c));
+    const decoyCount=letters.length<=3?3:2;
+    const pool="abcdefghijklmnopqrstuvwxyz".split("")
+      .filter(c=>!it.word.toLowerCase().includes(c));
+    const tiles=shuffle([...letters,...shuffle(pool).slice(0,decoyCount)])
+      .map((c,idx)=>({c,idx,used:false}));
+    const filled=chars.map(c=>/[A-Za-z]/.test(c)?null:"fixed");
+    app.innerHTML=headerHTML(gid,"🔤 看中文拼出單字",`${i+1}/${items.length} · 連擊 ${combo}`)+`
+     <div class="card"><div class="emoji">${it.emoji}</div>
+     <div class="zh" style="font-size:34px;color:#263238">${esc(it.zh)}</div>
+     <div class="slots" id="slots"></div>
+     <div class="tiles" id="tiles"></div>
+     <p class="status" id="st"></p>
+     <p><button class="pale" id="clearBtn">↩️ 清除重拼</button></p></div>`;
+    wireMute();
+    const slotsEl=document.getElementById("slots"),tilesEl=document.getElementById("tiles"),
+          st=document.getElementById("st");
+    function render(){
+      slotsEl.innerHTML=chars.map((c,idx)=>{
+        if(filled[idx]==="fixed")return `<div class="slot fixed">${esc(c)}</div>`;
+        const t=filled[idx]==null?null:tiles[filled[idx]];
+        return `<div class="slot ${t?"filled":""}" data-slot="${idx}">${t?esc(t.c):""}</div>`}).join("");
+      tilesEl.innerHTML=tiles.map((t,idx)=>
+        `<div class="tile ${t.used?"used":""}" data-tile="${idx}">${esc(t.c)}</div>`).join("");
+      slotsEl.querySelectorAll("[data-slot]").forEach(el=>el.onclick=()=>{
+        if(answered)return;const idx=+el.dataset.slot;
+        if(filled[idx]!=null){tiles[filled[idx]].used=false;filled[idx]=null;render()}});
+      tilesEl.querySelectorAll("[data-tile]").forEach(el=>el.onclick=()=>{
+        if(answered)return;const ti=+el.dataset.tile;
+        if(tiles[ti].used)return;
+        const slot=filled.findIndex(f=>f===null);
+        if(slot<0)return;
+        tiles[ti].used=true;filled[slot]=ti;render();
+        if(filled.every(f=>f!==null))check()});
+    }
+    function check(){
+      const built=chars.map((c,idx)=>filled[idx]==="fixed"?c:tiles[filled[idx]].c).join("");
+      if(built.toLowerCase()===it.word.toLowerCase()){
+        answered=true;
+        if(wrong===0){firstTry++;combo++;maxCombo=Math.max(maxCombo,combo)}
+        else combo=0;
+        attack(gid,"spelling",(20/items.length)*(wrong===0?1:0.6),wrong===0);
+        guideAudio.src=`audio/${it.id}-word.mp3?v=${ASSET_V}`;
+        guideAudio.play().catch(()=>{});
+        st.innerHTML=`<b style="font-size:24px">🎉 拼對了！${esc(it.word)} ${esc(it.zh)}</b>`;
+        celebrate(90);i++;setTimeout(q,1600);
+      }else{
+        wrong++;combo=0;monsterRoar();
+        slotsEl.classList.remove("shake");void slotsEl.offsetWidth;
+        slotsEl.classList.add("shake");
+        tiles.forEach(t=>t.used=false);
+        chars.forEach((c,idx)=>{if(filled[idx]!=="fixed")filled[idx]=null});
+        if(wrong>=2){
+          st.innerHTML=`<b>提示一下：<span style="font-size:28px;color:#d84315">${esc(it.word)}</span>，記起來再拼一次！</b>`;
+          setTimeout(()=>{if(!answered&&token===pageToken)
+            st.innerHTML="<b>換你拼拼看！</b>"},2600);
+        }else st.innerHTML="<b>差一點點，再拼一次喔！</b>";
+        render();
+      }
+    }
+    document.getElementById("clearBtn").onclick=()=>{
+      if(answered)return;
+      tiles.forEach(t=>t.used=false);
+      chars.forEach((c,idx)=>{if(filled[idx]!=="fixed")filled[idx]=null});
+      render()};
+    render();
+  }
+  q();
+}
+
+fetch("items.json?v="+ASSET_V,{cache:"no-store"}).then(r=>r.json()).then(d=>{
+  GROUPS=d.groups;ITEMS=d.items;home()})
+ .catch(()=>{app.innerHTML='<div class="card"><p class="err">教材載入失敗，請重新整理頁面。</p></div>'});
+</script></body></html>

@@ -1,0 +1,258 @@
+{
+ "groups": [
+  {
+   "id": "g1",
+   "name": "星期與時間",
+   "monster": "👹",
+   "monsterName": "時間魔王",
+   "color": "#7b1fa2"
+  },
+  {
+   "id": "g2",
+   "name": "生活日常",
+   "monster": "🐲",
+   "monsterName": "生活巨龍",
+   "color": "#00838f"
+  },
+  {
+   "id": "g3",
+   "name": "動作與常用字",
+   "monster": "👾",
+   "monsterName": "單字外星怪",
+   "color": "#c62828"
+  }
+ ],
+ "items": [
+  {
+   "id": "b1l5-week",
+   "word": "week",
+   "zh": "星期",
+   "emoji": "🗓️",
+   "group": "g1"
+  },
+  {
+   "id": "b1l5-monday",
+   "word": "Monday",
+   "zh": "星期一",
+   "emoji": "🚀",
+   "group": "g1"
+  },
+  {
+   "id": "b1l5-tuesday",
+   "word": "Tuesday",
+   "zh": "星期二",
+   "emoji": "🎒",
+   "group": "g1"
+  },
+  {
+   "id": "b1l5-wednesday",
+   "word": "Wednesday",
+   "zh": "星期三",
+   "emoji": "🐪",
+   "group": "g1"
+  },
+  {
+   "id": "b1l5-thursday",
+   "word": "Thursday",
+   "zh": "星期四",
+   "emoji": "⚡",
+   "group": "g1"
+  },
+  {
+   "id": "b1l5-friday",
+   "word": "Friday",
+   "zh": "星期五",
+   "emoji": "🎉",
+   "group": "g1"
+  },
+  {
+   "id": "b1l5-saturday",
+   "word": "Saturday",
+   "zh": "星期六",
+   "emoji": "⚽",
+   "group": "g1"
+  },
+  {
+   "id": "b1l5-sunday",
+   "word": "Sunday",
+   "zh": "星期日",
+   "emoji": "🌞",
+   "group": "g1"
+  },
+  {
+   "id": "b1l5-weekend",
+   "word": "weekend",
+   "zh": "週末",
+   "emoji": "🏖️",
+   "group": "g1"
+  },
+  {
+   "id": "b1l5-day",
+   "word": "day",
+   "zh": "天",
+   "emoji": "🌤️",
+   "group": "g1"
+  },
+  {
+   "id": "b1l5-noon",
+   "word": "noon",
+   "zh": "中午",
+   "emoji": "🕛",
+   "group": "g1"
+  },
+  {
+   "id": "b1l5-birthday",
+   "word": "birthday",
+   "zh": "生日",
+   "emoji": "🎂",
+   "group": "g2"
+  },
+  {
+   "id": "b1l5-party",
+   "word": "party",
+   "zh": "派對",
+   "emoji": "🎈",
+   "group": "g2"
+  },
+  {
+   "id": "b1l5-basketball",
+   "word": "basketball",
+   "zh": "籃球",
+   "emoji": "🏀",
+   "group": "g2"
+  },
+  {
+   "id": "b1l5-wake-up",
+   "word": "wake up",
+   "zh": "醒來",
+   "emoji": "⏰",
+   "group": "g2"
+  },
+  {
+   "id": "b1l5-dinner",
+   "word": "dinner",
+   "zh": "晚餐",
+   "emoji": "🍽️",
+   "group": "g2"
+  },
+  {
+   "id": "b1l5-tonight",
+   "word": "tonight",
+   "zh": "今晚",
+   "emoji": "🌃",
+   "group": "g2"
+  },
+  {
+   "id": "b1l5-o-clock",
+   "word": "o'clock",
+   "zh": "點鐘",
+   "emoji": "🕐",
+   "group": "g2"
+  },
+  {
+   "id": "b1l5-city",
+   "word": "city",
+   "zh": "城市",
+   "emoji": "🏙️",
+   "group": "g2"
+  },
+  {
+   "id": "b1l5-sun",
+   "word": "sun",
+   "zh": "太陽",
+   "emoji": "☀️",
+   "group": "g2"
+  },
+  {
+   "id": "b1l5-rise",
+   "word": "rise",
+   "zh": "上升",
+   "emoji": "🌅",
+   "group": "g2"
+  },
+  {
+   "id": "b1l5-shine",
+   "word": "shine",
+   "zh": "照耀",
+   "emoji": "✨",
+   "group": "g2"
+  },
+  {
+   "id": "b1l5-look-for",
+   "word": "look for",
+   "zh": "尋找",
+   "emoji": "🔍",
+   "group": "g3"
+  },
+  {
+   "id": "b1l5-hurry-up",
+   "word": "hurry up",
+   "zh": "快一點",
+   "emoji": "🏃",
+   "group": "g3"
+  },
+  {
+   "id": "b1l5-by-the-way",
+   "word": "by the way",
+   "zh": "順帶一提",
+   "emoji": "💬",
+   "group": "g3"
+  },
+  {
+   "id": "b1l5-join",
+   "word": "join",
+   "zh": "加入",
+   "emoji": "🤝",
+   "group": "g3"
+  },
+  {
+   "id": "b1l5-group",
+   "word": "group",
+   "zh": "團體",
+   "emoji": "👥",
+   "group": "g3"
+  },
+  {
+   "id": "b1l5-chat",
+   "word": "chat",
+   "zh": "閒聊",
+   "emoji": "💭",
+   "group": "g3"
+  },
+  {
+   "id": "b1l5-meeting",
+   "word": "meeting",
+   "zh": "會議",
+   "emoji": "📋",
+   "group": "g3"
+  },
+  {
+   "id": "b1l5-life",
+   "word": "life",
+   "zh": "生活；生命",
+   "emoji": "🌱",
+   "group": "g3"
+  },
+  {
+   "id": "b1l5-prepare",
+   "word": "prepare",
+   "zh": "準備",
+   "emoji": "📚",
+   "group": "g3"
+  },
+  {
+   "id": "b1l5-everyone",
+   "word": "everyone",
+   "zh": "每個人",
+   "emoji": "🌍",
+   "group": "g3"
+  },
+  {
+   "id": "b1l5-say",
+   "word": "say",
+   "zh": "說",
+   "emoji": "🗨️",
+   "group": "g3"
+  }
+ ]
+}
