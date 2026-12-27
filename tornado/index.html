@@ -68,7 +68,7 @@ a{color:#e4572e;font-weight:900}
 <canvas id="fx"></canvas><div class="wrap" id="app"></div>
 <script>
 const API_BASE = window.FOOD_IDIOMS_API || "https://food-idioms-score.sharlicewu.workers.dev";
-const ASSET_V="20261227tornado2"; // bump when items/audio change so browsers do not serve stale cache
+const ASSET_V="20261227tornado3"; // bump when items/audio change so browsers do not serve stale cache
 let ITEMS=[], name=localStorage.getItem("tor_name")||"";
 let prog=JSON.parse(localStorage.getItem("tor_prog")||'{"word":{},"sentence":{},"matching":0,"listening":0,"last":""}');
 const save=()=>{localStorage.setItem("tor_prog",JSON.stringify(prog));localStorage.setItem("tor_name",name)};
@@ -305,7 +305,7 @@ async function recordStage(kind,idx){
       return}
     if(token!==pageToken||myFlow!==flow)return;
     guideAudio.pause();
-    st().innerHTML='<span class="turn">🎤 輪到你唸了，大聲唸出來！</span>';
+    st().innerHTML='<span class="turn">🎤 現在錄音中，大聲唸出來！</span>';
     const ctx=ensureCtx();
     try{await ctx.resume()}catch(e){}
     if(myFlow!==flow)return;
