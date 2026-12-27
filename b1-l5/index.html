@@ -212,13 +212,22 @@ body{background:linear-gradient(180deg,#b3e5fc 0%,#e1f5fe 34%,#e8f5e9 72%,#fff8e
 .sceneSpeech{position:absolute;top:2px;right:9%;z-index:7;background:#fff;border:3px solid #90caf9;border-radius:999px;
  padding:4px 13px;font-weight:900;font-size:14px;color:#1565c0;box-shadow:0 3px 8px rgba(0,0,0,.12);max-width:62%}
 .sceneHero{position:absolute;bottom:36px;z-index:6;line-height:1;transition:left .55s ease;transform:translateX(-50%)}
-.sceneHero .heroBody{font-size:46px;display:inline-block;position:relative}
-.sceneHero .heroCap{position:absolute;top:-17px;left:50%;transform:translateX(-58%) rotate(-8deg);font-size:30px;z-index:2}
-.sceneHero .heroPack{position:absolute;right:-15px;bottom:2px;font-size:22px}
-.sceneHero.power-big .heroBody{font-size:62px}
-.sceneHero.power-big .heroCap{font-size:38px;top:-22px}
-.sceneHero.power-fire .heroBody{font-size:66px;filter:drop-shadow(0 0 10px rgba(255,111,0,.85))}
-.sceneHero.power-fire .heroCap{font-size:40px;top:-23px}
+.sceneHero .heroBody{display:inline-block;position:relative}
+.heroSvg{display:block;height:auto;overflow:visible}
+.sceneHero .heroSvg{width:56px;filter:drop-shadow(0 4px 4px rgba(0,0,0,.25))}
+.sceneHero.power-big .heroSvg{width:74px}
+.sceneHero.power-fire .heroSvg{width:80px;filter:drop-shadow(0 0 12px rgba(255,111,0,.9))}
+.sceneHero.power-fire .capMain{fill:#ff7043}
+.sceneHero.power-fire .capBrim{fill:#ffb74d}
+.heroSvg .faceDizzy,.heroSvg .faceCelebrate,.heroSvg .armsUp{display:none}
+.dizzy .heroSvg .faceNormal,.celebrate .heroSvg .faceNormal{display:none}
+.dizzy .heroSvg .faceDizzy{display:block}
+.celebrate .heroSvg .faceCelebrate,.celebrate .heroSvg .armsUp{display:block}
+.celebrate .heroSvg .armsDown{display:none}
+.heroHome{display:inline-block;vertical-align:middle}
+.heroHome .heroSvg{width:92px}
+.heroHud{display:inline-block;vertical-align:-6px}
+.heroHud .heroSvg{width:24px}
 .sceneHero.starPower .heroBody{animation:starDash .35s infinite alternate}
 @keyframes starDash{0%{filter:hue-rotate(0) drop-shadow(0 0 12px #ffee58)}100%{filter:hue-rotate(300deg) drop-shadow(0 0 16px #ab47bc)}}
 .sceneHero.jump{animation:heroJump .55s ease}
@@ -248,7 +257,8 @@ body{background:linear-gradient(180deg,#b3e5fc 0%,#e1f5fe 34%,#e8f5e9 72%,#fff8e
 .resultStats{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}
 .resultStats .hudItem{background:#fff8e1;border:3px solid #ffcc80;border-radius:999px;padding:7px 16px;font-weight:900;font-size:17px}
 @media(max-width:640px){.sceneStage{height:168px}.qblock{width:30px;height:30px;margin-left:-15px;font-size:19px;bottom:106px}
- .sceneHero .heroBody{font-size:38px}.sceneHero.power-big .heroBody{font-size:52px}.sceneHero.power-fire .heroBody{font-size:55px}
+ .sceneHero .heroSvg{width:46px}.sceneHero.power-big .heroSvg{width:62px}.sceneHero.power-fire .heroSvg{width:66px}
+ .heroHome .heroSvg{width:68px}
  .castleEnd{font-size:50px}.levelNode .nodeCircle{width:60px;height:60px;font-size:26px;border-width:4px}
  .levelNode .nodeTitle{font-size:13px}.pathTrack,.pathLit{top:36px}.sceneSpeech{font-size:12px;right:4%}}
 @media (prefers-reduced-motion:reduce){
@@ -264,7 +274,7 @@ body{background:linear-gradient(180deg,#b3e5fc 0%,#e1f5fe 34%,#e8f5e9 72%,#fff8e
 <canvas id="fx"></canvas><div class="wrap" id="app"></div>
 <script>
 const API_BASE = window.FOOD_IDIOMS_API || "https://food-idioms-score.sharlicewu.workers.dev";
-const ASSET_V="20261227b1l5c"; // bump when items/audio change so browsers do not serve stale cache
+const ASSET_V="20261227b1l5d"; // bump when items/audio change so browsers do not serve stale cache
 const SECTIONS=[
  {key:"listening",icon:"👂",title:"聽力練習",desc:"聽發音，選出正確的英文單字"},
  {key:"recording",icon:"🎤",title:"單字錄音",desc:"一頁一個單字，聽完自動錄音、AI 評分"},
@@ -450,12 +460,64 @@ function refreshHearts(pop){
 }
 const heroLeft=progress=>2+Math.min(11,progress)*7.6; // % across the stage
 const checkLeft=i=>5.8+i*7.6;
+
+// Original chibi word hero (inline SVG, no external assets): big round
+// head, shiny eyes, blush cheeks, teal cap + yellow outfit + backpack.
+// Expression groups toggled by .dizzy / .celebrate classes on a parent.
+function heroSVG(){
+  return `<svg class="heroSvg" viewBox="0 0 100 112" role="img" aria-label="單字小英雄">
+   <rect x="66" y="56" width="22" height="34" rx="10" fill="#ff8a65" stroke="#5d4037" stroke-width="3"/>
+   <rect x="71" y="66" width="12" height="12" rx="5" fill="#ffccbc"/>
+   <g class="armsDown" stroke="#5d4037" stroke-width="3" stroke-linecap="round">
+    <path d="M33 70 Q20 78 22 90" fill="none" stroke="#ffd54f" stroke-width="11"/>
+    <path d="M67 70 Q79 76 78 88" fill="none" stroke="#ffd54f" stroke-width="11"/>
+    <circle cx="22" cy="91" r="6" fill="#ffe0bd"/><circle cx="78" cy="89" r="6" fill="#ffe0bd"/>
+   </g>
+   <g class="armsUp" stroke="#5d4037" stroke-width="3" stroke-linecap="round">
+    <path d="M34 68 Q18 56 16 42" fill="none" stroke="#ffd54f" stroke-width="11"/>
+    <path d="M66 68 Q82 56 84 42" fill="none" stroke="#ffd54f" stroke-width="11"/>
+    <circle cx="16" cy="40" r="6" fill="#ffe0bd"/><circle cx="84" cy="40" r="6" fill="#ffe0bd"/>
+   </g>
+   <ellipse cx="38" cy="104" rx="11" ry="6" fill="#4db6ac" stroke="#5d4037" stroke-width="3"/>
+   <ellipse cx="62" cy="104" rx="11" ry="6" fill="#4db6ac" stroke="#5d4037" stroke-width="3"/>
+   <path d="M31 64 Q50 56 69 64 L71 88 Q71 100 59 100 L41 100 Q29 100 29 88 Z"
+     fill="#ffd54f" stroke="#5d4037" stroke-width="3" stroke-linejoin="round"/>
+   <path d="M42 66 L50 76 L58 66" fill="none" stroke="#26a69a" stroke-width="4" stroke-linecap="round"/>
+   <circle cx="50" cy="86" r="4" fill="#26a69a"/>
+   <circle cx="50" cy="38" r="31" fill="#ffe0bd" stroke="#5d4037" stroke-width="3"/>
+   <path d="M20 34 Q17 50 24 56 Q20 42 26 30 Z" fill="#8d6e63"/>
+   <path d="M80 34 Q83 50 76 56 Q80 42 74 30 Z" fill="#8d6e63"/>
+   <path class="capMain" d="M19 32 Q22 6 50 6 Q78 6 81 32 Q50 22 19 32 Z"
+     fill="#26a69a" stroke="#5d4037" stroke-width="3" stroke-linejoin="round"/>
+   <ellipse class="capBrim" cx="50" cy="31" rx="36" ry="8" fill="#80cbc4" stroke="#5d4037" stroke-width="3"/>
+   <circle cx="50" cy="7" r="5" fill="#ffd54f" stroke="#5d4037" stroke-width="2.5"/>
+   <path d="M50 12 l2.6 5.4 5.9.8 -4.3 4.1 1.1 5.8 -5.3-2.9 -5.3 2.9 1.1-5.8 -4.3-4.1 5.9-.8 Z"
+     fill="#fff59d" stroke="#5d4037" stroke-width="1.8" stroke-linejoin="round"/>
+   <ellipse cx="29" cy="52" rx="7" ry="4.5" fill="#ffab91" opacity=".85"/>
+   <ellipse cx="71" cy="52" rx="7" ry="4.5" fill="#ffab91" opacity=".85"/>
+   <g class="faceNormal">
+    <ellipse cx="38" cy="44" rx="5.5" ry="8.5" fill="#37474f"/>
+    <ellipse cx="62" cy="44" rx="5.5" ry="8.5" fill="#37474f"/>
+    <circle cx="40" cy="40" r="2.4" fill="#fff"/><circle cx="64" cy="40" r="2.4" fill="#fff"/>
+    <circle cx="36.5" cy="48" r="1.3" fill="#fff"/><circle cx="60.5" cy="48" r="1.3" fill="#fff"/>
+    <path d="M43 55 Q50 61 57 55" fill="none" stroke="#5d4037" stroke-width="3" stroke-linecap="round"/>
+   </g>
+   <g class="faceDizzy" stroke="#5d4037" stroke-width="3" stroke-linecap="round" fill="none">
+    <path d="M33 39 l10 10 M43 39 l-10 10"/><path d="M57 39 l10 10 M67 39 l-10 10"/>
+    <path d="M43 58 q3.5-4 7 0 q3.5 4 7 0"/>
+   </g>
+   <g class="faceCelebrate" stroke="#5d4037" stroke-width="3.2" stroke-linecap="round" fill="none">
+    <path d="M32 46 Q38 38 44 46"/><path d="M56 46 Q62 38 68 46"/>
+    <path d="M41 53 Q50 64 59 53 Q50 58 41 53 Z" fill="#ef5350"/>
+   </g>
+  </svg>`;
+}
 function powerLabel(run){
-  if(!run)return"🦸 小英雄";
+  if(!run)return"🌟 小英雄";
   if(run.starUntil&&Date.now()<run.starUntil)return"⭐ 星星無敵！";
   if(run.power>=2)return"🔥 火力模式";
   if(run.power>=1)return"🍄 變大了！";
-  return"🦸 小英雄";
+  return"🌟 小英雄";
 }
 function sceneHTML(gid,hearts,opts){
   opts=opts||{};
@@ -497,8 +559,8 @@ function sceneHTML(gid,hearts,opts){
     <div class="flagpole"><span class="ballTop">🟡</span><span class="flag">🚩</span></div>
     <div class="castleEnd">🏰</div>
     <div class="spriteKeeper" id="monsterMon">${sp.emoji}<span class="faceBadge" id="spriteFace">${f.face}</span></div>
-    <div class="sceneHero${power>=2?" power-fire":power>=1?" power-big":""}" id="heroChar" style="left:${heroLeft(progress)}%">
-     <span class="heroBody">🦸<span class="heroCap">🧢</span><span class="heroPack">🎒</span></span>
+    <div class="sceneHero${power>=2?" power-fire":power>=1?" power-big":""}${opts.clear?" celebrate":""}" id="heroChar" style="left:${heroLeft(progress)}%">
+     <span class="heroBody">${heroSVG()}</span>
     </div>
     ${opts.clear?`<div class="fireworks"><span style="left:12%;top:8%">🎆</span><span style="left:42%;top:2%">🎇</span><span style="left:72%;top:10%">🎆</span></div>`:""}
     <div class="ground"></div>
@@ -583,8 +645,8 @@ function attack(gid,section,amount,crit,opts){
     if(hero){
       hero.classList.remove("jump","smallHop","dash");void hero.offsetWidth;
       hero.classList.add(crit?"dash":opts.gentle?"smallHop":"jump");
-      if(crit){hero.classList.add("starPower");
-        setTimeout(()=>hero.classList.remove("starPower"),2600);
+      if(crit){hero.classList.add("starPower","celebrate");
+        setTimeout(()=>hero.classList.remove("starPower","celebrate"),2600);
         const pw=document.getElementById("powerChip");
         if(pw)pw.textContent=powerLabel(run);
         setTimeout(()=>{const el=document.getElementById("powerChip");
@@ -631,10 +693,10 @@ function wrongAnswer(gid,section){
   sfx.boing();sfx.shrink();shakeScreen(false);
   const hero=document.getElementById("heroChar");
   if(hero){hero.classList.remove("pit");void hero.offsetWidth;
-    hero.classList.add("pit");
+    hero.classList.add("pit","dizzy");
     const stars=document.createElement("span");
     stars.className="dizzyStars";stars.textContent="💫⭐💫";hero.appendChild(stars);
-    setTimeout(()=>{hero.classList.remove("pit");stars.remove()},1000)}
+    setTimeout(()=>{hero.classList.remove("pit","dizzy");stars.remove()},1000)}
   spriteSay("哎呀，掉進小坑了！爬出來再試！💪",1600);
   if(runState.hearts>0)return false;
   // hearts empty: restart this level only; this run's coins are lost and
@@ -800,7 +862,7 @@ function home(){
   pageToken++;guideAudio.pause();runState=null;
   const lv=levelOf(),into=prog.xp%200;
   app.innerHTML=`<div class="hero"><div class="spark">☁️ ⭐ ☁️ ⭐ ☁️</div>
-   <div class="monsters">🦸🧢 🏰 🧚</div><div class="spark">🪙 🚩 🪙 🚩 🪙</div>
+   <div class="monsters"><span class="heroHome celebrate">${heroSVG()}</span> 🏰 🧚</div><div class="spark">🪙 🚩 🪙 🚩 🪙</div>
    <h1>康軒 B1 L5 單字大冒險
    <span class="classTitleEn">Kang Hsuan B1 Lesson 5 Word Adventure</span></h1></div>
   <p class="subtitle">單字小英雄闖關：跳過三個世界，闖進城堡和精靈當朋友！</p>
@@ -811,7 +873,7 @@ function home(){
    <span class="hudItem">🪙 金幣 ${prog.coins}</span>
    <span class="hudItem">⭐ 星星 ${totalStars()}/45</span>
    <span class="hudItem">🏅 徽章 ${badgeCount()}/3</span>
-   <span class="hudItem">🦸 Lv.${lv} · ${prog.xp} XP</span>
+   <span class="hudItem"><span class="heroHud">${heroSVG()}</span> Lv.${lv} · ${prog.xp} XP</span>
   </div>
   <div class="xpwrap"><div class="xpfill" style="width:${into/2}%"></div></div>
   <p class="prompt">🗺️ 世界地圖：點一關開始闖關（照順序解鎖，🎤 錄音關永遠可以玩）</p>
