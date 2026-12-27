@@ -141,6 +141,121 @@ a{color:#d84315;font-weight:900}
 table.sum{width:100%;border-collapse:collapse;font-size:15px;margin-top:10px}
 table.sum th,table.sum td{border:1px solid #cfd8dc;padding:6px 4px;text-align:center}
 table.sum th{background:#fff3e0}
+
+/* ===== 原創單字小英雄冒險：世界地圖 + 橫向闖關 ===== */
+body{background:linear-gradient(180deg,#b3e5fc 0%,#e1f5fe 34%,#e8f5e9 72%,#fff8e1 100%)}
+.hero{background:linear-gradient(180deg,#29b6f6 0%,#81d4fa 52%,#a5d6a7 100%);color:#263238}
+.hero .classTitleEn{color:#37474f}
+.hud{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0 4px}
+.hud .hudItem{background:#fff8e1;border:3px solid #ffcc80;border-radius:999px;padding:7px 16px;font-weight:900;font-size:17px;box-shadow:0 3px 0 rgba(0,0,0,.12)}
+.world{background:linear-gradient(180deg,#e1f5fe,#f1f8e9);border:4px solid #a5d6a7;border-radius:28px;padding:16px 14px 18px;margin:16px 0;text-align:left;box-shadow:0 6px 18px rgba(38,50,56,.12)}
+.worldHead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.worldHead .wicon{font-size:44px;line-height:1}
+.worldHead .wname{font-size:23px;font-weight:900}
+.worldHead .wsub{font-size:14px;font-weight:700;color:#546e7a}
+.worldHead .wstars{margin-left:auto;background:#fff;border-radius:999px;padding:4px 14px;font-weight:900;color:#ef6c00;border:2px solid #ffcc80}
+.pathWrap{position:relative;margin-top:18px;padding:6px 2px 2px}
+.pathTrack{position:absolute;left:9%;right:9%;top:44px;height:10px;border-radius:999px;background:#cfd8dc}
+.pathLit{position:absolute;left:9%;top:44px;height:10px;border-radius:999px;background:linear-gradient(90deg,#ffb300,#ff8f00);transition:width .6s}
+.pathNodes{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.levelNode{background:transparent;box-shadow:none;color:#263238;margin:0;padding:0 2px;font-size:14px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+.levelNode:active{transform:none}
+.levelNode .nodeCircle{width:76px;height:76px;border-radius:50%;background:#fff;border:5px solid #ffb300;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:32px;line-height:1;box-shadow:0 5px 0 rgba(0,0,0,.18);position:relative;transition:transform .15s}
+.levelNode:hover .nodeCircle{transform:translateY(-3px) scale(1.04)}
+.levelNode .nodeNum{position:absolute;top:-9px;left:-6px;background:#ef6c00;color:#fff;font-size:13px;font-weight:900;border-radius:999px;padding:2px 9px}
+.levelNode .nodeTitle{font-weight:900;font-size:15px;text-align:center;line-height:1.35}
+.levelNode .nodeStars{color:#ffb300;font-size:17px;letter-spacing:2px;text-shadow:0 1px 0 #fff;line-height:1}
+.levelNode .nodeStars .off{color:#cfd8dc}
+.levelNode .nodeScore{font-size:12px;font-weight:700;color:#546e7a}
+.levelNode.done .nodeCircle{background:#fff8e1;border-color:#43a047}
+.levelNode.locked{cursor:not-allowed}
+.levelNode.locked .nodeCircle{background:#eceff1;border-color:#b0bec5;filter:grayscale(.7);opacity:.75}
+.levelNode.locked .nodeTitle{color:#90a4ae}
+.levelNode .lockBadge{position:absolute;bottom:-7px;right:-7px;font-size:22px;background:#fff;border-radius:50%;padding:2px;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.levelNode.nextUp .nodeCircle{animation:nodeBounce 1s infinite;border-color:#ef6c00}
+@keyframes nodeBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.levelNode.denied .nodeCircle{animation:shakeX .4s}
+.castleRow{display:flex;align-items:center;gap:10px;margin-top:14px;background:rgba(255,255,255,.75);border-radius:18px;padding:8px 14px;font-weight:800}
+.castleRow .castle{font-size:40px}
+.mapMsg{min-height:28px;font-weight:900;color:#c62828;text-align:center;margin-top:10px}
+/* --- side-scrolling level scene --- */
+.scene{max-width:860px;margin:12px auto 0;border-radius:24px;overflow:hidden;position:relative;text-align:left;
+ box-shadow:0 6px 18px rgba(38,50,56,.18);border:4px solid #81d4fa;
+ background:linear-gradient(180deg,#4fc3f7 0%,#b3e5fc 55%,#c8e6c9 78%,#a5d6a7 100%)}
+.sceneHUD{position:relative;z-index:8;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 12px 2px;font-weight:900}
+.sceneHUD .hudChip{background:rgba(255,255,255,.92);border-radius:999px;padding:3px 13px;font-size:16px;box-shadow:0 2px 0 rgba(0,0,0,.15)}
+.sceneHUD .heartsRow{margin:0;font-size:20px;letter-spacing:2px}
+.sceneStage{position:relative;height:190px}
+.scenery{position:absolute;inset:0;transition:transform .6s ease;pointer-events:none}
+.scenery .cloud{position:absolute;font-size:40px;opacity:.95}
+.scenery .hill{position:absolute;bottom:34px;font-size:74px;line-height:1}
+.scenery .pipe{position:absolute;bottom:34px;width:44px;height:56px;background:linear-gradient(90deg,#2e7d32,#66bb6a 45%,#2e7d32);border:3px solid #1b5e20;border-radius:6px 6px 0 0}
+.scenery .pipe::before{content:"";position:absolute;top:-14px;left:-6px;right:-6px;height:16px;background:linear-gradient(90deg,#388e3c,#81c784 45%,#388e3c);border:3px solid #1b5e20;border-radius:6px}
+.scenery .brick{position:absolute;font-size:30px}
+.ground{position:absolute;left:0;right:0;bottom:0;height:38px;background:repeating-linear-gradient(90deg,#8d6e63 0 44px,#795548 44px 48px),#8d6e63;border-top:8px solid #43a047}
+.qblock{position:absolute;bottom:118px;width:38px;height:38px;margin-left:-19px;border-radius:9px;z-index:3;
+ background:linear-gradient(180deg,#ffb300,#fb8c00);border:3px solid #e65100;color:#fff;font-family:"Baloo 2",sans-serif;
+ font-size:24px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 rgba(0,0,0,.22)}
+.qblock.hit{background:linear-gradient(180deg,#bcaaa4,#8d6e63);border-color:#6d4c41;color:#d7ccc8}
+.qblock.bump{animation:qBump .45s}
+@keyframes qBump{0%{transform:translateY(0)}35%{transform:translateY(-16px) scale(1.12)}100%{transform:translateY(0)}}
+.checkpoint{position:absolute;bottom:40px;width:16px;height:16px;margin-left:-8px;border-radius:50%;z-index:3;
+ background:#fff;border:4px solid #90a4ae;box-shadow:0 2px 4px rgba(0,0,0,.25)}
+.checkpoint.done{background:#ffb300;border-color:#ef6c00}
+.flagpole{position:absolute;bottom:38px;right:7.5%;width:6px;height:128px;background:#78909c;border-radius:3px;z-index:3}
+.flagpole .flag{position:absolute;top:4px;left:6px;font-size:34px;line-height:1;transition:top 1s ease}
+.scene.clear .flagpole .flag{top:78px}
+.flagpole .ballTop{position:absolute;top:-14px;left:-6px;font-size:17px}
+.castleEnd{position:absolute;bottom:34px;right:0;font-size:64px;line-height:1;z-index:2}
+.spriteKeeper{position:absolute;bottom:92px;right:1%;font-size:34px;z-index:4;line-height:1}
+.spriteKeeper .faceBadge{right:-16px;top:-12px;font-size:20px}
+.sceneSpeech{position:absolute;top:2px;right:9%;z-index:7;background:#fff;border:3px solid #90caf9;border-radius:999px;
+ padding:4px 13px;font-weight:900;font-size:14px;color:#1565c0;box-shadow:0 3px 8px rgba(0,0,0,.12);max-width:62%}
+.sceneHero{position:absolute;bottom:36px;z-index:6;line-height:1;transition:left .55s ease;transform:translateX(-50%)}
+.sceneHero .heroBody{font-size:46px;display:inline-block;position:relative}
+.sceneHero .heroCap{position:absolute;top:-17px;left:50%;transform:translateX(-58%) rotate(-8deg);font-size:30px;z-index:2}
+.sceneHero .heroPack{position:absolute;right:-15px;bottom:2px;font-size:22px}
+.sceneHero.power-big .heroBody{font-size:62px}
+.sceneHero.power-big .heroCap{font-size:38px;top:-22px}
+.sceneHero.power-fire .heroBody{font-size:66px;filter:drop-shadow(0 0 10px rgba(255,111,0,.85))}
+.sceneHero.power-fire .heroCap{font-size:40px;top:-23px}
+.sceneHero.starPower .heroBody{animation:starDash .35s infinite alternate}
+@keyframes starDash{0%{filter:hue-rotate(0) drop-shadow(0 0 12px #ffee58)}100%{filter:hue-rotate(300deg) drop-shadow(0 0 16px #ab47bc)}}
+.sceneHero.jump{animation:heroJump .55s ease}
+.sceneHero.smallHop{animation:heroHop .45s ease}
+.sceneHero.dash{animation:heroDash .6s ease}
+@keyframes heroJump{0%{transform:translateX(-50%) translateY(0)}40%{transform:translateX(-50%) translateY(-58px) rotate(-5deg)}100%{transform:translateX(-50%) translateY(0)}}
+@keyframes heroHop{0%{transform:translateX(-50%) translateY(0)}45%{transform:translateX(-50%) translateY(-26px)}100%{transform:translateX(-50%) translateY(0)}}
+@keyframes heroDash{0%{transform:translateX(-130%) translateY(0) rotate(6deg)}55%{transform:translateX(-50%) translateY(-40px) rotate(-6deg)}100%{transform:translateX(-50%) translateY(0)}}
+.sceneHero.pit{animation:heroPit .95s ease}
+@keyframes heroPit{0%{transform:translateX(-50%) translateY(0)}30%{transform:translateX(-50%) translateY(24px) rotate(-9deg)}60%{transform:translateX(-50%) translateY(18px) rotate(7deg)}100%{transform:translateX(-50%) translateY(0)}}
+.sceneHero .dizzyStars{top:-30px}
+.coinFly{position:absolute;z-index:9;font-size:30px;pointer-events:none;animation:coinFlyUp .8s ease forwards}
+@keyframes coinFlyUp{0%{opacity:0;transform:translateY(10px) scale(.6)}25%{opacity:1}100%{opacity:0;transform:translateY(-86px) scale(1.25) rotate(20deg)}}
+.coinGain{position:absolute;z-index:9;font-family:"Baloo 2",sans-serif;font-size:27px;font-weight:800;color:#ef6c00;
+ text-shadow:0 2px 0 #fff;pointer-events:none;animation:dmgUp 1.1s forwards;white-space:nowrap}
+.fireball{position:absolute;z-index:8;font-size:30px;pointer-events:none;animation:fireFly .55s ease forwards}
+@keyframes fireFly{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(190px,-34px) rotate(260deg)}}
+.surpriseToast{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);z-index:10;background:#fff8e1;
+ border:4px solid #ffb300;border-radius:22px;padding:12px 22px;font-size:24px;font-weight:900;color:#e65100;
+ box-shadow:0 10px 24px rgba(0,0,0,.25);animation:burstPop2 1.6s forwards;white-space:nowrap}
+@keyframes burstPop2{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}30%{transform:translate(-50%,-50%) scale(1)}82%{opacity:1}100%{opacity:0;transform:translate(-50%,-70%) scale(1)}}
+.fireworks{position:absolute;inset:0;pointer-events:none;z-index:7;font-size:42px}
+.fireworks span{position:absolute;animation:fwPop 1.4s ease infinite alternate}
+@keyframes fwPop{0%{transform:scale(.6);opacity:.5}100%{transform:scale(1.35);opacity:1}}
+.clearStars{font-size:64px;letter-spacing:10px;line-height:1.2}
+.clearStars .off{color:#cfd8dc}
+.resultStats{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}
+.resultStats .hudItem{background:#fff8e1;border:3px solid #ffcc80;border-radius:999px;padding:7px 16px;font-weight:900;font-size:17px}
+@media(max-width:640px){.sceneStage{height:168px}.qblock{width:30px;height:30px;margin-left:-15px;font-size:19px;bottom:106px}
+ .sceneHero .heroBody{font-size:38px}.sceneHero.power-big .heroBody{font-size:52px}.sceneHero.power-fire .heroBody{font-size:55px}
+ .castleEnd{font-size:50px}.levelNode .nodeCircle{width:60px;height:60px;font-size:26px;border-width:4px}
+ .levelNode .nodeTitle{font-size:13px}.pathTrack,.pathLit{top:36px}.sceneSpeech{font-size:12px;right:4%}}
+@media (prefers-reduced-motion:reduce){
+ .sceneHero,.scenery,.flagpole .flag,.pathLit{transition:none}
+ .sceneHero.jump,.sceneHero.smallHop,.sceneHero.dash,.sceneHero.pit,.levelNode.nextUp .nodeCircle,
+ .sceneHero.starPower .heroBody,.fireworks span{animation:none}}
+
 @media(max-width:640px){h1{font-size:34px}.hero .monsters{font-size:50px;letter-spacing:6px}.heroChar{font-size:46px}.monsterBox .mon{font-size:50px}.speech{font-size:13px}
  .groups{grid-template-columns:1fr}.groupCard .mon{font-size:52px}
  .stages{grid-template-columns:1fr}.word{font-size:36px}.turn,.listen,.scoring{font-size:21px}
@@ -149,39 +264,63 @@ table.sum th{background:#fff3e0}
 <canvas id="fx"></canvas><div class="wrap" id="app"></div>
 <script>
 const API_BASE = window.FOOD_IDIOMS_API || "https://food-idioms-score.sharlicewu.workers.dev";
-const ASSET_V="20261227b1l5b"; // bump when items/audio change so browsers do not serve stale cache
+const ASSET_V="20261227b1l5c"; // bump when items/audio change so browsers do not serve stale cache
 const SECTIONS=[
  {key:"listening",icon:"👂",title:"聽力練習",desc:"聽發音，選出正確的英文單字"},
  {key:"recording",icon:"🎤",title:"單字錄音",desc:"一頁一個單字，聽完自動錄音、AI 評分"},
  {key:"matching",icon:"🧩",title:"配對",desc:"英文和中文配成一對，計時挑戰"},
  {key:"listenZh",icon:"🎧",title:"聽英文選中文",desc:"聽發音，選出正確的中文意思"},
  {key:"spelling",icon:"🔤",title:"看中文拼出單字",desc:"看中文，點字母拼出英文單字"}];
+// 解鎖規則（要改規則只改這裡）：sequential=true 時，每個世界照順序解鎖，
+// 完成一關開下一關；alwaysOpen 裡的練習永遠可以玩（錄音永遠開放）；
+// 已完成的關卡永遠可重玩（泡泡版舊進度也算完成）。
+const UNLOCK_RULE={sequential:true,alwaysOpen:["recording"]};
 let GROUPS=[], ITEMS=[], name=localStorage.getItem("b1l5_name")||"";
-// 單字泡泡彈彈樂：對手是搗蛋精靈（覆蓋 items.json 的舊對手欄位，不改教材檔）
+// 搗蛋精靈是城堡守護者（覆蓋 items.json 的舊對手欄位，不改教材檔）
 const SPRITES={g1:{emoji:"🧚",name:"時間搗蛋精靈"},
  g2:{emoji:"🧝",name:"生活搗蛋精靈"},g3:{emoji:"🦄",name:"單字搗蛋精靈"}};
 const spriteOf=gid=>SPRITES[gid]||{emoji:"🧚",name:"搗蛋精靈"};
-let runState=null; // {gid,section,hearts,dmgStart,xpStart} for the current section run
+let runState=null; // current run: hearts/progress/coins/power/surprises (coins bank only on clear)
 const restartCounts={}; // gid-section -> restarts this session, reported in /api/game detail
 function blankGroup(){return{sections:{listening:{done:false,score:null},
  recording:{done:false,score:null,scores:{}},matching:{done:false,score:null},
  listenZh:{done:false,score:null},spelling:{done:false,score:null}},
+ stars:{listening:0,recording:0,matching:0,listenZh:0,spelling:0},
  dmg:{listening:0,recording:0,matching:0,listenZh:0,spelling:0},defeated:false}}
 let prog;
 try{prog=JSON.parse(localStorage.getItem("b1l5_prog")||"null")}catch(e){prog=null}
-if(!prog||typeof prog!=="object")prog={xp:0,muted:false,groups:{}};
-if(typeof prog.xp!=="number")prog.xp=0;
-prog.groups=prog.groups||{};
-["g1","g2","g3"].forEach(g=>{const b=blankGroup(),p=prog.groups[g]||{};
- if(!p.sections||typeof p.sections!=="object")p.sections={};
- SECTIONS.forEach(sec=>{if(!p.sections[sec.key]||typeof p.sections[sec.key]!=="object")
-   p.sections[sec.key]=b.sections[sec.key]});
- if(!p.sections.recording.scores||typeof p.sections.recording.scores!=="object")
-   p.sections.recording.scores={};
- if(!p.dmg||typeof p.dmg!=="object")p.dmg={};
+// Graceful migration from the bubble version (and from corrupt state):
+// completed sections keep counting, gain at least 1 star, and unlock the
+// next level; coins/stars simply start at 0 for old saves.
+if(!prog||typeof prog!=="object"||Array.isArray(prog))prog={xp:0,coins:0,muted:false,groups:{}};
+prog.xp=isFinite(+prog.xp)?Math.max(0,+prog.xp):0;
+prog.coins=isFinite(+prog.coins)?Math.max(0,Math.floor(+prog.coins)):0;
+prog.muted=!!prog.muted;
+if(!prog.groups||typeof prog.groups!=="object"||Array.isArray(prog.groups))prog.groups={};
+["g1","g2","g3"].forEach(g=>{const b=blankGroup();
+ let p=prog.groups[g];
+ if(!p||typeof p!=="object"||Array.isArray(p))p={};
+ if(!p.sections||typeof p.sections!=="object"||Array.isArray(p.sections))p.sections={};
+ SECTIONS.forEach(sec=>{let st=p.sections[sec.key];
+   if(!st||typeof st!=="object"||Array.isArray(st))st={};
+   st.done=!!st.done;
+   st.score=(st.score==null||!isFinite(+st.score))?null:Math.max(0,Math.min(100,+st.score));
+   p.sections[sec.key]=Object.assign({},b.sections[sec.key],st)});
+ if(!p.sections.recording.scores||typeof p.sections.recording.scores!=="object"
+    ||Array.isArray(p.sections.recording.scores))p.sections.recording.scores={};
+ Object.keys(p.sections.recording.scores).forEach(k=>{
+   const v=+p.sections.recording.scores[k];
+   if(!isFinite(v))delete p.sections.recording.scores[k];
+   else p.sections.recording.scores[k]=Math.max(0,Math.min(100,v))});
+ if(!p.stars||typeof p.stars!=="object"||Array.isArray(p.stars))p.stars={};
+ SECTIONS.forEach(sec=>{const v=Math.floor(+p.stars[sec.key]);
+   p.stars[sec.key]=isFinite(v)?Math.max(0,Math.min(3,v)):0;
+   if(p.sections[sec.key].done&&p.stars[sec.key]<1)p.stars[sec.key]=1});
+ if(!p.dmg||typeof p.dmg!=="object"||Array.isArray(p.dmg))p.dmg={};
  SECTIONS.forEach(sec=>{const v=+p.dmg[sec.key];
    p.dmg[sec.key]=isFinite(v)?Math.max(0,Math.min(20,v)):0});
- p.defeated=!!p.defeated;prog.groups[g]=p});
+ p.defeated=!!p.defeated||SECTIONS.every(sec=>p.sections[sec.key].done);
+ prog.groups[g]=p});
 const save=()=>{localStorage.setItem("b1l5_prog",JSON.stringify(prog));
  localStorage.setItem("b1l5_name",name)};
 const app=document.getElementById("app");
@@ -197,13 +336,35 @@ function hpOf(gid){const d=prog.groups[gid].dmg;
  return Math.max(0,100-Object.values(d).reduce((a,v)=>a+Math.min(20,v),0))}
 function sectionsDone(gid){return SECTIONS.filter(s=>prog.groups[gid].sections[s.key].done).length}
 function levelOf(){return Math.floor(prog.xp/200)+1}
+function groupStars(gid){return SECTIONS.reduce((a,s)=>a+(prog.groups[gid].stars[s.key]||0),0)}
+function totalStars(){return ["g1","g2","g3"].reduce((a,g)=>a+groupStars(g),0)}
+function badgeCount(){return ["g1","g2","g3"].filter(g=>sectionsDone(g)===5).length}
+function isUnlocked(gid,section){
+  if(UNLOCK_RULE.alwaysOpen.includes(section))return true;
+  if(!UNLOCK_RULE.sequential)return true;
+  const idx=SECTIONS.findIndex(s=>s.key===section);
+  if(idx<=0)return true;
+  if(prog.groups[gid].sections[section].done)return true; // replay / old progress
+  return !!prog.groups[gid].sections[SECTIONS[idx-1].key].done;
+}
+// 星星規則：過關 1 顆；分數 >=75 給 2 顆；分數 >=90 且愛心剩 >=2 給 3 顆。
+function starsFor(score,heartsLeft){
+  if(score>=90&&heartsLeft>=2)return 3;
+  if(score>=75)return 2;
+  return 1;
+}
+function starHTML(n,cls){let h="";
+  for(let i=0;i<3;i++)h+=i<n?"★":'<span class="off">★</span>';
+  return `<span class="${cls||"nodeStars"}">${h}</span>`}
 
 function ensureCtx(){
   const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC)return null;
   if(!audioCtx)audioCtx=new AC();
   if(audioCtx.state==="suspended")audioCtx.resume().catch(()=>{});
   return audioCtx;
 }
+function safePlay(){try{const r=guideAudio.play();if(r&&r.catch)r.catch(()=>{})}catch(e){}}
 async function ensureMic(){
   if(micStream && micStream.getAudioTracks().some(t=>t.readyState==="live")) return micStream;
   // iOS Safari: noiseSuppression/echoCancellation can gate quiet speech to near-silence
@@ -233,9 +394,17 @@ const sfx={
  giggle:()=>{tone(980,1240,.09,"sine",.07);tone(1240,980,.09,"sine",.07,.1);tone(1100,1400,.1,"sine",.07,.2)},
  roar:()=>tone(110,55,.35,"sawtooth",.06),
  ding:()=>tone(880,1320,.15,"sine",.08),
- win:()=>{[523,659,784,1047].forEach((f,i)=>tone(f,f,.22,"triangle",.1,i*.14))}};
+ win:()=>{[523,659,784,1047].forEach((f,i)=>tone(f,f,.22,"triangle",.1,i*.14))},
+ coin:()=>{tone(988,988,.09,"square",.07);tone(1319,1319,.28,"square",.07,.09)},
+ jump:()=>tone(262,784,.22,"square",.06),
+ power:()=>{[392,523,659,784,1047].forEach((f,i)=>tone(f,f,.14,"square",.07,i*.07))},
+ shrink:()=>{[784,659,523,392].forEach((f,i)=>tone(f,f,.13,"square",.07,i*.08))},
+ surprise:()=>{[659,784,988,1319].forEach((f,i)=>tone(f,f,.16,"triangle",.09,i*.09))},
+ fanfare:()=>{[523,523,523,659,784,1047].forEach((f,i)=>tone(f,f,i===5?.45:.16,"triangle",.1,i*.15))},
+ fire:()=>tone(900,220,.18,"sawtooth",.05)};
 function celebrate(score){
-  const c=document.getElementById("fx"),x=c.getContext("2d");
+  const c=document.getElementById("fx"),x=c.getContext&&c.getContext("2d");
+  if(!x)return;
   c.width=innerWidth;c.height=innerHeight;
   const n=score>=100?170:score>=90?130:score>=80?90:score>=60?50:0; if(!n)return;
   const ps=Array.from({length:n},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.4,
@@ -247,50 +416,93 @@ function celebrate(score){
       if(p.star){x.font=p.s*2+"px serif";x.fillText("⭐",p.x,p.y)}else x.fillRect(p.x,p.y,p.s,p.s*.6)});
     if(t-t0<2600)requestAnimationFrame(frame);else x.clearRect(0,0,c.width,c.height)})(t0);
 }
-// ---- 單字泡泡彈彈樂 ----
-// Each section can deal at most 20 damage; 5 sections = 100 HP, so the
-// sprite surrenders (becomes your friend) exactly when the group is done.
-// Correct = word ball flies, squash-and-knockback impact. Wrong (except
-// recording) = bubble trap + lose 1 of 3 hearts; 0 hearts restarts only
-// that section and undoes its damage. Recording never loses hearts.
+// ---- 原創單字小英雄冒險（橫向闖關） ----
+// Original cap-wearing word hero, generic platformer scenery
+// assets/names/music. Each correct answer advances one of 11 checkpoints,
+// bonks a ? block and pops a coin. Combo >=3 = mushroom grow (big),
+// combo >=6 = fire mode; recording >=90 = brief star power. Wrong answers
+// (never recording) drop the hero into a small pit, shrink one power level
+// and lose 1 of 3 hearts; 0 hearts restarts only that level and the coins
+// earned in the failed run are lost (coins bank only when a level clears).
 function spriteFace(gid){
-  const hp=hpOf(gid);
-  if(prog.groups[gid].defeated||hp<=0)return{face:"💖",say:"好吧，我們當朋友！🤝"};
-  if(hp>66)return{face:"😏",say:"嘿嘿，來挑戰我吧！"};
-  if(hp>33)return{face:"😵‍💫",say:"哇…頭好暈…" };
-  return{face:"🥺",say:"等等，我快認輸了…"};
+  const done=sectionsDone(gid);
+  if(prog.groups[gid].defeated||done===5)return{face:"💖",say:"城堡大門開啦，我們當朋友！🤝"};
+  if(done===0)return{face:"😏",say:"嘿嘿，闖到城堡來找我吧！"};
+  if(done<3)return{face:"😆",say:"哇，你跳得好快！"};
+  return{face:"🥺",say:"等等，快到城堡了…"};
 }
 function heartsHTML(hearts){
   if(hearts==null)return"";
-  const full=hearts==="full"?3:hearts;
+  const full=hearts==="full"?3:hearts,slots=Math.max(3,full);
   let h="";
-  for(let i=0;i<3;i++)h+=`<span class="${i<full?"":"lost"}">❤️</span>`;
-  return `<div class="heartsRow" id="heartsRow">${h}</div>`+
-    (hearts==="full"?`<div class="heartsNote">🎤 錄音不扣愛心，放心大聲唸！</div>`:"");
+  for(let i=0;i<slots;i++)h+=`<span class="${i<full?"":"lost"}">❤️</span>`;
+  return `<span class="heartsRow" id="heartsRow">${h}</span>`+
+    (hearts==="full"?`<span class="heartsNote">🎤 錄音不扣愛心</span>`:"");
 }
 function refreshHearts(pop){
   const row=document.getElementById("heartsRow");
   if(!row||!runState)return;
-  const full=Math.max(0,runState.hearts);
+  const full=Math.max(0,runState.hearts),slots=Math.max(3,full);
   let h="";
-  for(let i=0;i<3;i++)
+  for(let i=0;i<slots;i++)
     h+=`<span class="${i<full?"":"lost"}${pop&&i===full?" heartPop":""}">❤️</span>`;
   row.innerHTML=h;
 }
-function monsterHTML(gid,hearts){
-  const sp=spriteOf(gid),hp=hpOf(gid),dead=prog.groups[gid].defeated,f=spriteFace(gid);
-  return `<div class="monsterBox" id="monsterBox">
-   <div class="battleArena" id="battleArena">
-    <div class="fighter"><span class="heroChar" id="heroChar">🦸</span>
-     <div class="fname">單字勇者</div></div>
-    <div class="speech" id="spriteSpeech">${f.say}</div>
-    <div class="fighter"><span class="mon" id="monsterMon">${sp.emoji}<span class="faceBadge" id="spriteFace">${f.face}</span></span>
-     <div class="mname">${esc(sp.name)}${dead?" 認輸啦，變成朋友！🤝":""}</div></div>
+const heroLeft=progress=>2+Math.min(11,progress)*7.6; // % across the stage
+const checkLeft=i=>5.8+i*7.6;
+function powerLabel(run){
+  if(!run)return"🦸 小英雄";
+  if(run.starUntil&&Date.now()<run.starUntil)return"⭐ 星星無敵！";
+  if(run.power>=2)return"🔥 火力模式";
+  if(run.power>=1)return"🍄 變大了！";
+  return"🦸 小英雄";
+}
+function sceneHTML(gid,hearts,opts){
+  opts=opts||{};
+  const sp=spriteOf(gid),f=spriteFace(gid);
+  const run=(runState&&runState.gid===gid)?runState:null;
+  const progress=opts.progress!=null?opts.progress:(run?run.progress:0);
+  const coins=prog.coins+(run&&!opts.clear?run.runCoins:0);
+  const power=run?run.power:0;
+  let blocks="",checks="";
+  for(let i=0;i<11;i++){
+    blocks+=`<div class="qblock${progress>i?" hit":""}" id="qblock-${i}" style="left:${checkLeft(i)}%">${progress>i?"·":"?"}</div>`;
+    checks+=`<div class="checkpoint${progress>i?" done":""}" id="checkpoint-${i}" style="left:${checkLeft(i)}%"></div>`;
+  }
+  return `<div class="scene${opts.clear?" clear":""}" id="scene">
+   <div class="sceneHUD">
+    <span class="hudChip" id="coinChip">🪙 <span id="coinCount">${coins}</span></span>
+    <span class="hudChip">${heartsHTML(hearts)}</span>
+    <span class="hudChip" id="powerChip">${powerLabel(run)}</span>
+    <span class="hudChip" id="progressChip">🚩 ${Math.min(11,progress)}/11</span>
+    ${run&&run.combo>=2?`<span class="hudChip" id="comboChip">🔥 連擊 ${run.combo}</span>`:`<span class="hudChip" id="comboChip" style="display:none"></span>`}
    </div>
-   <div class="hpwrap"><div class="hpghost" id="hpGhost" style="width:${hp}%"></div>
-    <div class="hpfill" id="hpFill" style="width:${hp}%"></div></div>
-   <div class="hplabel" id="hpLabel">💖 體力 HP ${Math.ceil(hp)} / 100</div>
-   ${heartsHTML(hearts)}</div>`;
+   <div class="sceneStage" id="sceneStage">
+    <div class="scenery" id="scenery" style="transform:translateX(${-progress*9}px)">
+     <span class="cloud" style="left:6%;top:6px">☁️</span>
+     <span class="cloud" style="left:34%;top:0">☁️</span>
+     <span class="cloud" style="left:62%;top:10px">☁️</span>
+     <span class="cloud" style="left:84%;top:2px">☁️</span>
+     <span class="hill" style="left:2%">⛰️</span>
+     <span class="hill" style="left:44%;font-size:56px">🌳</span>
+     <span class="hill" style="left:70%;font-size:60px">⛰️</span>
+     <span class="pipe" style="left:24%"></span>
+     <span class="pipe" style="left:56%;height:42px"></span>
+     <span class="brick" style="left:15%;bottom:118px">🧱</span>
+     <span class="brick" style="left:40%;bottom:118px">🧱</span>
+     <span class="brick" style="left:66%;bottom:118px">🧱</span>
+    </div>
+    <div class="sceneSpeech" id="spriteSpeech" data-gid="${gid}">${f.say}</div>
+    ${blocks}${checks}
+    <div class="flagpole"><span class="ballTop">🟡</span><span class="flag">🚩</span></div>
+    <div class="castleEnd">🏰</div>
+    <div class="spriteKeeper" id="monsterMon">${sp.emoji}<span class="faceBadge" id="spriteFace">${f.face}</span></div>
+    <div class="sceneHero${power>=2?" power-fire":power>=1?" power-big":""}" id="heroChar" style="left:${heroLeft(progress)}%">
+     <span class="heroBody">🦸<span class="heroCap">🧢</span><span class="heroPack">🎒</span></span>
+    </div>
+    ${opts.clear?`<div class="fireworks"><span style="left:12%;top:8%">🎆</span><span style="left:42%;top:2%">🎇</span><span style="left:72%;top:10%">🎆</span></div>`:""}
+    <div class="ground"></div>
+   </div></div>`;
 }
 function spriteSay(text,ms){
   const el=document.getElementById("spriteSpeech");if(!el)return;
@@ -298,117 +510,159 @@ function spriteSay(text,ms){
   if(ms)setTimeout(()=>{const g=el.dataset.gid;
     if(document.body.contains(el)&&g)el.textContent=spriteFace(g).say},ms);
 }
-function refreshMonster(gid){
-  const hp=hpOf(gid),f=document.getElementById("hpFill"),
-        gh=document.getElementById("hpGhost"),l=document.getElementById("hpLabel"),
-        face=document.getElementById("spriteFace"),sp=document.getElementById("spriteSpeech");
-  if(f)f.style.width=hp+"%";
-  if(gh)gh.style.width=hp+"%";
-  if(l)l.textContent=`💖 體力 HP ${Math.ceil(hp)} / 100`;
-  const sf=spriteFace(gid);
-  if(face)face.textContent=sf.face;
-  if(sp){sp.dataset.gid=gid;sp.textContent=sf.say}
+function refreshScene(gid){
+  const run=(runState&&runState.gid===gid)?runState:null;
+  if(!run)return;
+  const hero=document.getElementById("heroChar");
+  if(hero){hero.style.left=heroLeft(run.progress)+"%";
+    hero.classList.toggle("power-big",run.power===1);
+    hero.classList.toggle("power-fire",run.power>=2)}
+  const sc=document.getElementById("scenery");
+  if(sc)sc.style.transform=`translateX(${-run.progress*9}px)`;
+  for(let i=0;i<11;i++){
+    const b=document.getElementById("qblock-"+i),c=document.getElementById("checkpoint-"+i);
+    if(b&&run.progress>i){b.classList.add("hit");b.textContent="·"}
+    if(c&&run.progress>i)c.classList.add("done");
+  }
+  const cc=document.getElementById("coinCount");
+  if(cc)cc.textContent=prog.coins+run.runCoins;
+  const pc=document.getElementById("progressChip");
+  if(pc)pc.textContent=`🚩 ${Math.min(11,run.progress)}/11`;
+  const pw=document.getElementById("powerChip");
+  if(pw)pw.textContent=powerLabel(run);
+  const cb=document.getElementById("comboChip");
+  if(cb){cb.style.display=run.combo>=2?"":"none";
+    if(run.combo>=2)cb.textContent=`🔥 連擊 ${run.combo}`}
+  refreshHearts(false);
 }
 function shakeScreen(big){
   app.classList.remove("shakeScreen","shakeBig");void app.offsetWidth;
   app.classList.add(big?"shakeBig":"shakeScreen");
   setTimeout(()=>app.classList.remove("shakeScreen","shakeBig"),big?600:420);
 }
-// opts: {combo, gentle} — crit is the rainbow ball (recording >= 90).
+// Correct answer: hero advances one checkpoint, ? block bonk, coin pops.
+// opts: {combo, gentle, coin, advance, xp}. Crit = recording >= 90 star dash.
 function attack(gid,section,amount,crit,opts){
-  opts=opts||{};const combo=opts.combo||0,gentle=!!opts.gentle;
-  const p=prog.groups[gid],oldHp=hpOf(gid);
+  opts=opts||{};
+  const p=prog.groups[gid];
   const dealt=Math.max(0,Math.min(amount,20-(p.dmg[section]||0)));
   p.dmg[section]=(p.dmg[section]||0)+dealt;
-  prog.xp+=crit?15:10;save();
-  const newHp=hpOf(gid),arena=document.getElementById("battleArena"),
-        m=document.getElementById("monsterMon");
-  const shown=Math.max(1,Math.round(dealt||amount));
-  if(!arena||!m){refreshMonster(gid);return dealt}
-  // word ball flies hero -> sprite
-  const size=crit?76:gentle?40:combo>=3?66:56;
-  const ball=document.createElement("div");
-  ball.className="ball"+(crit?" rainbow":combo>=3?" flame":gentle?" gentle":"");
-  ball.style.width=ball.style.height=size+"px";
-  ball.style.fontSize=Math.round(size*.55)+"px";
-  ball.textContent=crit?"🌈":combo>=3?"🔥":gentle?"🫧":"⭐";
-  arena.appendChild(ball);sfx.throwBall();
-  setTimeout(()=>{
-    ball.remove();
-    if(!document.body.contains(m))return;
-    // impact: burst, squash + knockback, dizzy stars, damage number
-    const burst=document.createElement("div");
-    burst.className="burst";burst.textContent=crit?"💥✨⭐":gentle?"🫧✨":"💥⭐";
-    burst.style.left="68%";burst.style.top="18%";arena.appendChild(burst);
-    setTimeout(()=>burst.remove(),700);
-    m.classList.remove("hit","critHit","giggle","roar");void m.offsetWidth;
-    m.classList.add(gentle?"giggle":crit?"critHit":"hit");
-    const stars=document.createElement("span");
-    stars.className="dizzyStars";stars.textContent="💫⭐💫";m.appendChild(stars);
-    setTimeout(()=>stars.remove(),crit?1400:850);
-    const d=document.createElement("span");
-    d.className="dmg"+(crit?" crit":"");
-    d.textContent=(crit?"🌈爆擊 -":"🫧 -")+shown;
-    m.appendChild(d);setTimeout(()=>d.remove(),1150);
-    if(gentle){sfx.giggle();spriteSay("嘿嘿，好癢喔！",1400)}
-    else{sfx.thump();if(crit)sfx.crit();shakeScreen(crit)}
-    // HP drops in a chunk: fill now, pale ghost segment drains after
-    const f=document.getElementById("hpFill"),gh=document.getElementById("hpGhost"),
-          l=document.getElementById("hpLabel"),face=document.getElementById("spriteFace");
-    if(gh){gh.style.transition="none";gh.style.width=oldHp+"%";void gh.offsetWidth;
-      gh.style.transition="";gh.style.width=newHp+"%"}
-    if(f)f.style.width=newHp+"%";
-    if(l)l.textContent=`💖 體力 HP ${Math.ceil(newHp)} / 100`;
-    if(face)face.textContent=spriteFace(gid).face;
-    if(!gentle)spriteSay(spriteFace(gid).say);
-  },520);
+  if(opts.xp!==false)prog.xp+=crit?15:10;
+  const run=(runState&&runState.gid===gid&&runState.section===section)?runState:null;
+  let coinGain=0,surpriseMsg="";
+  if(run){
+    if(opts.combo!=null)run.combo=opts.combo;
+    const oldPower=run.power;
+    if(run.combo>=6)run.power=2;else if(run.combo>=3)run.power=Math.max(run.power,1);
+    if(crit)run.starUntil=Date.now()+2600;
+    const advancing=opts.advance!==false&&run.progress<11;
+    if(advancing){
+      run.progress++;
+      // 金幣規則：一般答對 5 枚，連擊 3+ 雙倍、6+ 三倍；
+      // 錄音 90+ 給 20、80-89 給 10、低分小跳給 3（opts.coin 指定）。
+      coinGain=opts.coin!=null?opts.coin:5*(run.combo>=6?3:run.combo>=3?2:1);
+      if(run.doubleNext){coinGain*=2;run.doubleNext=false}
+      run.runCoins+=coinGain;
+      const surprise=run.surprises[run.progress];
+      if(surprise){
+        delete run.surprises[run.progress];
+        if(surprise==="heart"&&section!=="recording"){
+          run.hearts=Math.min(5,run.hearts+1);surpriseMsg="❤️ 驚喜！多一顆愛心！";
+        }else if(surprise==="double"){
+          run.doubleNext=true;surpriseMsg="✨ 驚喜！下一枚金幣雙倍！";
+        }else{run.runCoins+=30;coinGain+=30;surpriseMsg="🪙 驚喜！金幣雨 +30！"}
+      }
+    }else if(opts.coin){coinGain=opts.coin;run.runCoins+=coinGain}
+    save();refreshScene(gid);
+    // --- animation + sound ---
+    const stage=document.getElementById("sceneStage"),
+          hero=document.getElementById("heroChar");
+    sfx.jump();setTimeout(()=>sfx.coin(),160);
+    if(run.power>oldPower)setTimeout(()=>sfx.power(),240);
+    if(crit)sfx.crit();
+    if(hero){
+      hero.classList.remove("jump","smallHop","dash");void hero.offsetWidth;
+      hero.classList.add(crit?"dash":opts.gentle?"smallHop":"jump");
+      if(crit){hero.classList.add("starPower");
+        setTimeout(()=>hero.classList.remove("starPower"),2600);
+        const pw=document.getElementById("powerChip");
+        if(pw)pw.textContent=powerLabel(run);
+        setTimeout(()=>{const el=document.getElementById("powerChip");
+          if(el&&runState===run)el.textContent=powerLabel(run)},2700)}
+      setTimeout(()=>hero.classList.remove("jump","smallHop","dash"),650);
+    }
+    if(stage&&advancing){
+      const b=document.getElementById("qblock-"+(run.progress-1));
+      if(b){b.classList.remove("bump");void b.offsetWidth;b.classList.add("bump")}
+      const coin=document.createElement("span");
+      coin.className="coinFly";coin.textContent="🪙";
+      coin.style.left=heroLeft(run.progress)+"%";coin.style.bottom="150px";
+      stage.appendChild(coin);setTimeout(()=>coin.remove(),850);
+      if(coinGain>0){const g=document.createElement("span");
+        g.className="coinGain";g.textContent="+"+coinGain+" 🪙";
+        g.style.left=`calc(${heroLeft(run.progress)}% - 14px)`;g.style.bottom="168px";
+        stage.appendChild(g);setTimeout(()=>g.remove(),1150)}
+      if(run.power>=2){const fb=document.createElement("span");
+        fb.className="fireball";fb.textContent="🔥";
+        fb.style.left=heroLeft(run.progress)+"%";fb.style.bottom="92px";
+        stage.appendChild(fb);sfx.fire();setTimeout(()=>fb.remove(),600)}
+    }
+    if(surpriseMsg){
+      sfx.surprise();spriteSay(surpriseMsg,2200);
+      if(stage){const t=document.createElement("div");
+        t.className="surpriseToast";t.textContent=surpriseMsg;
+        stage.appendChild(t);setTimeout(()=>t.remove(),1650)}
+    }else if(crit)spriteSay("⭐ 星星無敵，衝呀！",1800);
+    else if(run.power>oldPower)
+      spriteSay(run.power>=2?"🔥 火力模式，好厲害！":"🍄 變大了！",1800);
+  }else save();
   return dealt;
 }
-// Wrong answer: bubble trap + heart loss. Returns true when hearts hit 0
-// and the section is about to restart (caller must stop advancing).
+// Wrong answer: pit drop + shrink one power level + heart loss. Returns
+// true when hearts hit 0 and the level is about to restart.
 function wrongAnswer(gid,section){
   if(section==="recording"||!runState||runState.gid!==gid||runState.section!==section)
     return false;
   if(runState.restarting)return true; // overlay up: ignore further taps
   runState.hearts=Math.max(0,runState.hearts-1);
-  refreshHearts(true);sfx.boing();shakeScreen(false);
+  runState.combo=0;
+  runState.power=Math.max(0,runState.power-1); // fire -> big -> small
+  refreshScene(gid);refreshHearts(true);
+  sfx.boing();sfx.shrink();shakeScreen(false);
   const hero=document.getElementById("heroChar");
-  if(hero){hero.classList.remove("trapped");void hero.offsetWidth;
-    hero.classList.add("trapped");
+  if(hero){hero.classList.remove("pit");void hero.offsetWidth;
+    hero.classList.add("pit");
     const stars=document.createElement("span");
     stars.className="dizzyStars";stars.textContent="💫⭐💫";hero.appendChild(stars);
-    setTimeout(()=>{hero.classList.remove("trapped");stars.remove()},1200)}
-  spriteSay("嘿嘿，被泡泡困住啦！🫧",1500);
+    setTimeout(()=>{hero.classList.remove("pit");stars.remove()},1000)}
+  spriteSay("哎呀，掉進小坑了！爬出來再試！💪",1600);
   if(runState.hearts>0)return false;
-  // hearts empty: bubble carries hero back to this section's start
+  // hearts empty: restart this level only; this run's coins are lost and
+  // its damage/XP undone, banked coins/stars from cleared levels stay.
   runState.restarting=true;
-  const key=gid+"-"+section;
+  const key=gid+"-"+section, lostCoins=runState.runCoins;
   restartCounts[key]=(restartCounts[key]||0)+1;
-  prog.groups[gid].dmg[section]=runState.dmgStart; // undo this run's damage
+  prog.groups[gid].dmg[section]=runState.dmgStart;
   prog.xp=runState.xpStart;save();
   const ov=document.createElement("div");
   ov.className="restartOverlay";
-  ov.innerHTML=`<div class="box">🫧💔<br>愛心用完了，泡泡把你送回起點，<br>再試一次！<br><small style="font-size:16px;color:#546e7a">其他練習的進度都還在喔</small></div>`;
+  ov.innerHTML=`<div class="box">💔🕳️<br>愛心用完了，小英雄回到這一關起點，<br>再試一次！<br><small style="font-size:16px;color:#546e7a">這一趟的 ${lostCoins} 枚金幣沒有存進去，其他關卡的星星和金幣都還在喔</small></div>`;
   document.body.appendChild(ov);
-  setTimeout(()=>{ov.remove();startSection(gid,section,{restart:true})},1700);
+  setTimeout(()=>{ov.remove();startSection(gid,section,{restart:true,force:true})},1900);
   return true;
 }
-function monsterRoar(){sfx.roar();
-  const m=document.getElementById("monsterMon");
-  if(m){m.classList.remove("hit","critHit","giggle","roar");void m.offsetWidth;
-    m.classList.add("roar")}}
 function checkDefeat(gid){
   const p=prog.groups[gid];
   if(!p.defeated&&sectionsDone(gid)===5){
     p.defeated=true;
-    SECTIONS.forEach(s=>p.dmg[s.key]=20); // HP to exactly 0
-    prog.xp+=100;save();sfx.win();celebrate(100);refreshMonster(gid);
+    SECTIONS.forEach(s=>p.dmg[s.key]=20);
+    prog.xp+=100;save();
     return true}
   return false;
 }
 function defeatBanner(gid){
-  return prog.groups[gid].defeated?
-   `<p class="badge">🏆 ${esc(spriteOf(gid).name)}認輸啦！你們變成朋友，拿到徽章！🤝</p>`:"";
+  return sectionsDone(gid)===5?
+   `<p class="badge">🏆🏰 城堡大門打開了！${esc(spriteOf(gid).name)}認輸變朋友，送你徽章！🤝</p>`:"";
 }
 function muteBtnHTML(){return `<button class="pale" id="muteBtn">${prog.muted?"🔇 音效關":"🔊 音效開"}</button>`}
 function wireMute(){const b=document.getElementById("muteBtn");if(!b)return;
@@ -420,29 +674,68 @@ function postGame(gid,section,score,detail){
 }
 function sectionFinish(gid,section,score,detail,extraHTML){
   pageToken++;guideAudio.pause();
-  const p=prog.groups[gid].sections[section];
-  p.done=true;p.score=Math.max(p.score||0,score);save();
-  const rKey=gid+"-"+section;
-  postGame(gid,section,score,
-    Object.assign({},detail,{restarts:restartCounts[rKey]||0}));
-  delete restartCounts[rKey];runState=null;
+  const run=(runState&&runState.gid===gid&&runState.section===section)?runState:null;
+  const heartsLeft=section==="recording"?3:(run?run.hearts:3);
+  const coinsEarned=run?run.runCoins:0;
+  const stars=starsFor(score,heartsLeft);
+  const grp=prog.groups[gid],st=grp.sections[section];
+  st.done=true;st.score=Math.max(st.score||0,score);
+  grp.stars[section]=Math.max(grp.stars[section]||0,stars); // best stars kept
+  prog.coins+=coinsEarned; // coins bank only when the level clears
   const justDefeated=checkDefeat(gid);
-  celebrate(score);if(score>=80)sfx.ding();
-  const sec=SECTIONS.find(s=>s.key===section);
-  app.innerHTML=`<div class="card"><div class="emoji">${sec.icon}</div>
-   <h1 style="font-size:38px">${esc(sec.title)}完成！</h1>
-   <div class="score">${score} 分</div>${extraHTML||""}
-   ${justDefeated?`<p class="badge">🎉 全部五個練習完成！</p>`:""}${defeatBanner(gid)}
-   ${monsterHTML(gid)}
-   <p><button onclick="groupPage('${gid}')">🫧 回到${esc(groupOf(gid).name)}</button>
-   <button class="pale" onclick="startSection('${gid}','${section}')">再玩一次</button></p>
-   <p><button class="secondary" onclick="home()">🏠 首頁</button></p></div>`;
+  const castleBonus=justDefeated?100:0;
+  if(justDefeated)prog.coins+=castleBonus;
+  save();
+  const rKey=gid+"-"+section;
+  postGame(gid,section,score,Object.assign({},detail,
+    {stars,coins:coinsEarned+castleBonus,heartsLeft,restarts:restartCounts[rKey]||0}));
+  delete restartCounts[rKey];runState=null;
+  celebrate(Math.max(score,stars===3?100:stars===2?90:80));
+  sfx.fanfare();
+  const sec=SECTIONS.find(x=>x.key===section);
+  const idx=SECTIONS.findIndex(x=>x.key===section);
+  const nextSec=SECTIONS[idx+1];
+  const gIdx=["g1","g2","g3"].indexOf(gid);
+  const nextGid=!nextSec&&gIdx<2?["g1","g2","g3"][gIdx+1]:null;
+  const groupComplete=sectionsDone(gid)===5;
+  app.innerHTML=`<div class="card" style="max-width:860px">
+   <h1 style="font-size:38px">🚩 ${esc(sec.title)}過關！</h1>
+   ${sceneHTML(gid,heartsLeft,{clear:true,progress:11})}
+   <div class="clearStars">${starHTML(stars,"")}</div>
+   <div class="score">${score} 分</div>
+   <div class="resultStats">
+    <span class="hudItem">🪙 這一關 +${coinsEarned+castleBonus} 金幣</span>
+    <span class="hudItem">❤️ 愛心剩 ${heartsLeft} 顆</span>
+    <span class="hudItem">⭐ 最佳 ${grp.stars[section]} 顆星</span>
+   </div>
+   <p class="note" style="margin-top:0">星星規則：過關 ⭐ · 75 分以上 ⭐⭐ · 90 分以上而且愛心剩 2 顆以上 ⭐⭐⭐</p>
+   ${extraHTML||""}
+   ${justDefeated?`<p class="badge" style="font-size:26px">🏰🎉 城堡慶祝！${esc(spriteOf(gid).name)}認輸啦，變成朋友，送你徽章 🏅 和 100 金幣！🤝</p>`
+     :groupComplete?defeatBanner(gid):""}
+   <p>${nextSec?`<button onclick="startSection('${gid}','${nextSec.key}')">▶️ 下一關：${esc(nextSec.title)}</button>`
+      :nextGid?`<button onclick="groupPage('${nextGid}')">▶️ 去下一個世界</button>`:""}
+   <button class="pale" onclick="startSection('${gid}','${section}')">🔁 再玩一次衝星星</button></p>
+   <p><button class="secondary" onclick="home()">🗺️ 回世界地圖</button>
+   <button class="secondary" onclick="groupPage('${gid}')">🏰 回${esc(groupOf(gid).name)}</button></p></div>`;
 }
 function startSection(gid,section,opts){
+  opts=opts||{};
+  if(!opts.force&&!isUnlocked(gid,section)){
+    // locked level: bounce back to the map with a hint, never enter
+    groupPage(gid);
+    const msg=document.getElementById("mapMsg");
+    if(msg)msg.textContent="🔒 這一關還沒解鎖，先完成前一關喔！（錄音關永遠可以玩）";
+    return;
+  }
   ensureCtx();
   // fresh entry or hearts-empty restart: 3 hearts, snapshot damage/XP so a
-  // restart can undo exactly this run (other sections stay untouched)
-  runState={gid,section,hearts:3,
+  // restart can undo exactly this run; run coins bank only on clear.
+  const surpriseTypes=shuffle(["heart","shower","double"]);
+  const surpriseAt=shuffle([2,3,4,5,6,7,8,9,10]).slice(0,3);
+  const surprises={};
+  surpriseAt.forEach((cp,i)=>surprises[cp]=surpriseTypes[i]);
+  runState={gid,section,hearts:3,progress:0,runCoins:0,combo:0,power:0,
+    starUntil:0,doubleNext:false,surprises,doneItems:new Set(),
     dmgStart:prog.groups[gid].dmg[section]||0,xpStart:prog.xp};
   if(section==="listening"||section==="listenZh")return quiz(gid,section);
   if(section==="recording")return recordStage(gid,0);
@@ -451,37 +744,82 @@ function startSection(gid,section,opts){
 }
 function headerHTML(gid,title,sub){
   return `<div class="sticky"><button class="pale" onclick="groupPage('${gid}')">⬅ ${esc(groupOf(gid).name)}</button>
-   <span>${title} ${sub||""}</span>${muteBtnHTML()}</div>${monsterHTML(gid,runState&&runState.gid===gid?runState.hearts:null)}`;
+   <span>${title} ${sub||""}</span>${muteBtnHTML()}</div>${sceneHTML(gid,runState&&runState.gid===gid?runState.hearts:null)}`;
 }
 
-// ================= homepage =================
+// ================= homepage: world map =================
+const WORLD_ICONS={g1:"🕐",g2:"🏠",g3:"⚡"};
+function worldHTML(g){
+  const p=prog.groups[g.id],done=sectionsDone(g.id);
+  const litPct=done===0?0:Math.min(100,(done-1)/4*100+(done===5?25:12));
+  const nodes=SECTIONS.map((sec,i)=>{
+    const st=p.sections[sec.key],unlocked=isUnlocked(g.id,sec.key);
+    const isNext=unlocked&&!st.done&&SECTIONS.slice(0,i).every(x=>p.sections[x.key].done||x.key==="recording");
+    const scoreTxt=sec.key==="recording"
+      ?`${Object.keys(st.scores).length}/11${st.score!=null?" · 平均 "+st.score:""}`
+      :(st.done?st.score+" 分":"");
+    return `<button type="button" class="levelNode${st.done?" done":""}${unlocked?"":" locked"}${isNext?" nextUp":""}"
+      data-g="${g.id}" data-s="${sec.key}" aria-disabled="${!unlocked}">
+     <span class="nodeCircle"><span class="nodeNum">${i+1}</span>${unlocked?sec.icon:"🔒"}
+      ${unlocked?"":'<span class="lockBadge">🔒</span>'}</span>
+     <span class="nodeTitle">${esc(sec.title)}</span>
+     ${starHTML(p.stars[sec.key]||0)}
+     <span class="nodeScore">${unlocked?esc(scoreTxt):"先完成前一關"}</span>
+    </button>`}).join("");
+  return `<div class="world" data-world="${g.id}">
+   <div class="worldHead"><span class="wicon">${WORLD_ICONS[g.id]||"🌍"}</span>
+    <span><span class="wname">${esc(g.name)}世界</span><br>
+    <span class="wsub">${spriteOf(g.id).emoji} ${esc(spriteOf(g.id).name)}守著城堡 · 完成 ${done}/5 關</span></span>
+    <span class="wstars">⭐ ${groupStars(g.id)}/15${done===5?" 🏅":""}</span></div>
+   <div class="pathWrap"><div class="pathTrack"></div>
+    <div class="pathLit" style="width:calc((100% - 18%) * ${litPct/100})"></div>
+    <div class="pathNodes">${nodes}</div></div>
+   <div class="castleRow"><span class="castle">🏰</span>
+    <span>${done===5?`城堡大門打開了！${esc(spriteOf(g.id).name)}變成朋友，徽章到手 🏅`
+      :"五關全部完成，城堡大門就會打開，精靈變朋友送徽章！"}</span>
+    <span style="margin-left:auto;font-size:30px">${spriteOf(g.id).emoji}${done===5?"💖":""}</span></div>
+  </div>`;
+}
+function wireLevelNodes(requireName){
+  app.querySelectorAll(".levelNode").forEach(el=>el.onclick=()=>{
+    if(requireName){
+      name=document.getElementById("nm").value.trim();
+      if(!name){alert("先輸入英文名字喔");return}
+      save();
+    }
+    if(!isUnlocked(el.dataset.g,el.dataset.s)){
+      el.classList.remove("denied");void el.offsetWidth;el.classList.add("denied");
+      sfx.boing();
+      const msg=document.getElementById("mapMsg");
+      if(msg)msg.textContent="🔒 這一關還沒解鎖，先完成前一關喔！（🎤 錄音關永遠可以玩）";
+      return;
+    }
+    ensureCtx();startSection(el.dataset.g,el.dataset.s)});
+}
 function home(){
-  pageToken++;guideAudio.pause();
+  pageToken++;guideAudio.pause();runState=null;
   const lv=levelOf(),into=prog.xp%200;
-  app.innerHTML=`<div class="hero"><div class="spark">⭐ 🫧 ⭐ 🫧 ⭐</div>
-   <div class="monsters">🧚 🧝 🦄</div><div class="spark">🫧 ⭐ 🫧 ⭐ 🫧</div>
+  app.innerHTML=`<div class="hero"><div class="spark">☁️ ⭐ ☁️ ⭐ ☁️</div>
+   <div class="monsters">🦸🧢 🏰 🧚</div><div class="spark">🪙 🚩 🪙 🚩 🪙</div>
    <h1>康軒 B1 L5 單字大冒險
    <span class="classTitleEn">Kang Hsuan B1 Lesson 5 Word Adventure</span></h1></div>
-  <p class="subtitle">單字泡泡彈彈樂：讓三隻搗蛋精靈認輸變朋友！</p>
+  <p class="subtitle">單字小英雄闖關：跳過三個世界，闖進城堡和精靈當朋友！</p>
   ${inApp?`<div class="warnbox">⚠️ 你現在在 LINE 裡面打開，麥克風可能會被擋住。<br>請點右上角「…」→「用 Safari／Chrome 開啟」再練習喔！</div>`:""}
-  <div class="card"><label class="name">你的英文名字是？</label>
+  <div class="card" style="max-width:860px"><label class="name">你的英文名字是？</label>
   <input id="nm" value="${esc(name)}" placeholder="例如：Amy">
-  <p class="prompt">⭐ 勇者等級 Lv.${lv}　經驗值 ${prog.xp} XP</p>
+  <div class="hud">
+   <span class="hudItem">🪙 金幣 ${prog.coins}</span>
+   <span class="hudItem">⭐ 星星 ${totalStars()}/45</span>
+   <span class="hudItem">🏅 徽章 ${badgeCount()}/3</span>
+   <span class="hudItem">🦸 Lv.${lv} · ${prog.xp} XP</span>
+  </div>
   <div class="xpwrap"><div class="xpfill" style="width:${into/2}%"></div></div>
-  <p class="prompt">🫧 選一組開始冒險（自由選擇，不用照順序）：</p>
-  <div class="groups">${GROUPS.map(g=>{const hp=hpOf(g.id),done=sectionsDone(g.id),
-    dead=prog.groups[g.id].defeated;return `
-   <div class="groupCard" data-g="${g.id}">
-    <div class="mon">${spriteOf(g.id).emoji}${dead?"💖":""}</div>
-    <div class="gname">${esc(g.name)}</div>
-    <div class="mname">${esc(spriteOf(g.id).name)}${dead?" 🏆已變朋友":""}</div>
-    <div class="hpwrap"><div class="hpfill" style="width:${hp}%"></div></div>
-    <div class="hplabel">💖 體力 HP ${Math.ceil(hp)}/100</div>
-    <div><span class="pill ${done===5?"done":""}">練習 ${done}/5</span></div>
-   </div>`}).join("")}</div>
-  <p class="note">每組 11 個單字、五個練習。答對就丟單字球彈精靈，錄音 90 分以上是彩虹爆擊！
-  答錯會被泡泡困住、扣一顆愛心（每個練習 3 顆），愛心用完該練習重新開始；錄音不扣愛心。
-  做到一半離開也沒關係，下次用同一台裝置打開可以接著繼續。</p></div>
+  <p class="prompt">🗺️ 世界地圖：點一關開始闖關（照順序解鎖，🎤 錄音關永遠可以玩）</p>
+  <div id="mapMsg" class="mapMsg"></div>
+  ${GROUPS.map(worldHTML).join("")}
+  <p class="note">每關 11 個單字。答對小英雄就往前跳一格、頂 ? 磚拿金幣；連擊 3 次吃蘑菇變大、6 次變火力模式，錄音 90 分以上星星無敵衝刺！
+  答錯會掉進小坑、扣一顆愛心（每關 3 顆），愛心用完這一關重新開始、這一趟金幣不存；錄音不扣愛心。
+  過關拿 1–3 顆星，可以重玩衝更多星星和金幣。做到一半離開也沒關係，下次用同一台裝置打開可以接著繼續。</p></div>
   <div class="micbox"><button class="secondary" id="mic">🎤 先測試麥克風</button>${muteBtnHTML()}
   <p class="note">第一次會跳出「允許麥克風」，按允許就好，錄音會傳給老師看成績。
   請用 Safari（iPhone）或 Chrome（安卓／電腦）打開，不要在 LINE 裡面開喔！</p>
@@ -489,39 +827,28 @@ function home(){
   <div class="infobox">🤖 iPhone、iPad、安卓、電腦都可以 AI 評分，錄完音馬上看到分數！</div>
   <p style="margin-top:26px"><button class="navy" id="teacher">👩‍🏫 老師看成績</button></p>
   <p class="note"><a href="#" id="reset">換一位學生</a></p></div>`;
-  wireMute();
+  wireMute();wireLevelNodes(true);
   document.getElementById("mic").onclick=async()=>{
     name=document.getElementById("nm").value.trim();save();
     const st=document.getElementById("st");
-    try{ensureCtx();await ensureMic();st.innerHTML="<b>✅ 麥克風可以用！選一組開始冒險吧</b>"}
+    try{ensureCtx();await ensureMic();st.innerHTML="<b>✅ 麥克風可以用！選一關開始闖關吧</b>"}
     catch(e){st.innerHTML='<span class="err">麥克風被擋住了，請按「允許」；若按過不允許，到瀏覽器網站設定把麥克風改成允許。</span>'}};
-  app.querySelectorAll(".groupCard").forEach(el=>el.onclick=()=>{
-    name=document.getElementById("nm").value.trim();
-    if(!name){alert("先輸入英文名字喔");return} save();ensureCtx();
-    groupPage(el.dataset.g)});
   document.getElementById("reset").onclick=e=>{e.preventDefault();
-    if(confirm("換一位學生？進度會清除")){name="";prog={xp:0,muted:prog.muted,groups:{}};
+    if(confirm("換一位學生？進度會清除")){name="";prog={xp:0,coins:0,muted:prog.muted,groups:{}};
       ["g1","g2","g3"].forEach(g=>prog.groups[g]=blankGroup());save();home()}};
   document.getElementById("teacher").onclick=teacherEntry;
 }
 function groupPage(gid){
-  pageToken++;guideAudio.pause();
-  const g=groupOf(gid),p=prog.groups[gid];
-  app.innerHTML=`<div class="sticky"><button class="pale" onclick="home()">🏠 首頁</button>
-   <span>🫧 ${esc(g.name)}</span>${muteBtnHTML()}</div>
-  ${monsterHTML(gid)}${defeatBanner(gid)}
-  <div class="card"><p class="prompt" style="margin-top:0">選一個練習，和${esc(spriteOf(gid).name)}玩泡泡彈彈樂！</p>
-  <div class="stages">${SECTIONS.map(s=>{const st=p.sections[s.key];
-    const pill=s.key==="recording"
-      ?`${Object.keys(st.scores).length}/11${st.score!=null?" · 平均 "+st.score:""}`
-      :(st.done?`✅ ${st.score} 分`:"還沒玩");
-    return `<div class="stage" data-s="${s.key}"><div class="icon">${s.icon}</div>
-     <div class="row"><span class="title">${esc(s.title)}</span>
-     <span class="pill ${st.done?"done":""}">${pill}</span></div>
-     <small>${esc(s.desc)}</small></div>`}).join("")}</div>
-  <p class="note">五個練習全部完成，${esc(spriteOf(gid).name)}就會認輸變朋友，送你徽章！答錯扣愛心，小心喔 🫧</p></div>`;
-  wireMute();
-  app.querySelectorAll(".stage").forEach(el=>el.onclick=()=>startSection(gid,el.dataset.s));
+  pageToken++;guideAudio.pause();runState=null;
+  const g=groupOf(gid);
+  app.innerHTML=`<div class="sticky"><button class="pale" onclick="home()">🗺️ 世界地圖</button>
+   <span>${WORLD_ICONS[gid]||"🌍"} ${esc(g.name)}世界</span>${muteBtnHTML()}
+   <span class="hudItem" style="background:#fff8e1;border-radius:999px;padding:3px 13px">🪙 ${prog.coins}　⭐ ${totalStars()}/45</span></div>
+  <div class="card" style="max-width:860px">
+  <div id="mapMsg" class="mapMsg"></div>
+  ${worldHTML(g)}
+  <p class="note">照順序闖關解鎖下一關，🎤 錄音關永遠可以玩。五關全完成，城堡大門打開、${esc(spriteOf(gid).name)}變朋友送徽章 🏅</p></div>`;
+  wireMute();wireLevelNodes(false);
 }
 
 // ================= teacher area =================
@@ -667,7 +994,7 @@ async function recordStage(gid,idx){
   app.innerHTML=`<div class="sticky"><button class="pale" id="homeBtn">⬅ ${esc(groupOf(gid).name)}</button>
     <span>🎤 單字錄音 ${idx+1}/11</span>
     <label><input type="checkbox" id="auto" ${auto?"checked":""}> 🤖 全自動</label>${muteBtnHTML()}</div>
-   ${monsterHTML(gid,"full")}
+   ${sceneHTML(gid,"full")}
    ${inApp?`<div class="warnbox">⚠️ 在 LINE 裡面麥克風可能被擋，請用 Safari／Chrome 開啟。</div>`:""}
    <div class="card"><div class="emoji">${it.emoji}</div>
    <div class="word">${esc(target)}</div>
@@ -694,7 +1021,8 @@ async function recordStage(gid,idx){
         if(myFlow===flow)guideAudio.onended=null;resolve(ok&&myFlow===flow)};
       const timer=setTimeout(()=>finish(true),20000);
       guideAudio.onended=()=>finish(true);
-      guideAudio.play().catch(()=>finish(false));
+      try{const r=guideAudio.play();
+        if(r&&r.catch)r.catch(()=>finish(false))}catch(e){finish(false)}
     });
   }
   async function guideThenRecord(){
@@ -797,12 +1125,23 @@ async function recordStage(gid,idx){
         const rec=prog.groups[gid].sections.recording;
         const prevBest=rec.scores[it.id]||0;
         rec.scores[it.id]=Math.max(prevBest,d.score);save();
-        // attack only on first score / improvement (no farming one word)
-        if(d.score>prevBest){
+        // Advance one checkpoint per word scored in this run (low score =
+        // small hop, still progress; never loses hearts/power). Re-recording
+        // the same word in the same run only earns a small bonus on
+        // improvement, so one word cannot be farmed for checkpoints.
+        if(runState&&runState.gid===gid&&runState.section==="recording"){
+          runState.combo=d.score>=80?(runState.combo||0)+1:0;
+          const firstInRun=!runState.doneItems.has(it.id);
+          if(firstInRun)runState.doneItems.add(it.id);
           const base=20/11;
-          if(d.score>=90)attack(gid,"recording",base*1.5,true);
-          else if(d.score>=80)attack(gid,"recording",base,false);
-          else attack(gid,"recording",base*0.5,false,{gentle:true});
+          if(firstInRun){
+            if(d.score>=90)attack(gid,"recording",base*1.5,true,{combo:runState.combo,coin:20});
+            else if(d.score>=80)attack(gid,"recording",base,false,{combo:runState.combo,coin:10});
+            else attack(gid,"recording",base*0.5,false,{combo:0,gentle:true,coin:3});
+          }else if(d.score>prevBest){
+            attack(gid,"recording",base*0.3,d.score>=90,
+              {combo:runState.combo,gentle:d.score<80,coin:5,advance:false});
+          }
         }
         state="done";
         const words=target.replace(/[.,!?]/g,"").split(/\s+/);
@@ -811,7 +1150,7 @@ async function recordStage(gid,idx){
           return m<0.85?`<u class="bad">${esc(w)}</u>`:esc(w)}).join(" ");
         document.getElementById("result").innerHTML=`
           <div class="score">${d.score} 分</div>
-          <p style="font-size:22px;font-weight:900;margin:4px">${d.encouraged?"💖 你很努力，給你鼓勵分！":d.score>=100?"🌟 滿分！太棒了！":d.score>=90?"🌈 彩虹爆擊球！唸得很好！":d.score>=80?"🫧 彈中精靈了，很不錯！":"💪 小球輕輕碰到精靈了，繼續加油！"}</p>
+          <p style="font-size:22px;font-weight:900;margin:4px">${d.encouraged?"💖 你很努力，給你鼓勵分！":d.score>=100?"🌟 滿分！太棒了！":d.score>=90?"⭐ 星星無敵衝刺，頂到大金幣！唸得很好！":d.score>=80?"🪙 跳起來頂到金幣了，很不錯！":"💪 小跳一步，繼續往城堡前進！"}</p>
           <div class="heard"><div class="lab">👂 AI 聽到你唸的是：</div>${esc(d.transcript||"")}</div>
           <div class="heard"><div class="lab">📖 正確的是（紅底線是再練一次會更棒的字）：</div>${shown}</div>
           <button class="secondary" id="stay">留在這題再練</button>`;
@@ -836,7 +1175,7 @@ function recordingDone(gid){
     app.innerHTML=`<div class="card"><div class="emoji">🎤</div>
      <h1 style="font-size:36px">還差 ${missing.length} 個單字！</h1>
      <p style="font-size:19px;font-weight:700">還沒錄：${missing.map(it=>esc(it.word)).join("、")}</p>
-     ${monsterHTML(gid)}
+     ${sceneHTML(gid,"full")}
      <p><button onclick="recordStage('${gid}',${items.indexOf(missing[0])})">繼續錄 ➡</button>
      <button class="secondary" onclick="groupPage('${gid}')">⬅ 回${esc(groupOf(gid).name)}</button></p></div>`;
     return;
@@ -880,23 +1219,24 @@ function quiz(gid,section){
      <p class="status" id="st"></p>`;
     wireMute();
     const play=()=>{guideAudio.src=`audio/${it.id}-word.mp3?v=${ASSET_V}`;
-      guideAudio.play().catch(()=>{})};
+      safePlay()};
     document.getElementById("replay").onclick=play;play();
     app.querySelectorAll(".choice").forEach(el=>el.onclick=()=>{
       if(answered||el.classList.contains("wrong"))return;
+      if(runState&&runState.restarting)return;
       if(el.dataset.id===it.id){
         answered=true;el.classList.add("right");
         if(wrong===0){firstTry++;combo++;maxCombo=Math.max(maxCombo,combo)}
         else combo=0;
         attack(gid,section,(20/items.length)*(wrong===0?1:0.6)*(combo>=3?1.5:1),false,{combo});
         document.getElementById("st").innerHTML=
-          `<b style="font-size:21px">🎉 答對了！${esc(it.word)} ${esc(it.zh)}${combo>=3?" 🔥連擊 "+combo:""}</b>`;
+          `<b style="font-size:21px">🎉 答對了，往前跳一格拿金幣！${esc(it.word)} ${esc(it.zh)}${combo>=3?" 🔥連擊 "+combo:""}</b>`;
         celebrate(90);i++;setTimeout(q,1500);
       }else{wrong++;combo=0;el.classList.add("wrong");
         const restarting=wrongAnswer(gid,section);
         document.getElementById("st").innerHTML=restarting
-          ?"<b>🫧 愛心用完了…</b>"
-          :`<b>🫧 哎呀，被泡泡困住了！愛心剩 ${runState.hearts} 顆，再想想看喔！</b>`;
+          ?"<b>💔 愛心用完了，回到這一關起點…</b>"
+          :`<b>🕳️ 哎呀，掉進小坑了！愛心剩 ${runState.hearts} 顆，爬出來再想想看喔！</b>`;
         if(!restarting)play()}});
   }
   q();
@@ -924,17 +1264,18 @@ function matching(gid){
     shuffle(roundItems).forEach(it=>{const b=document.createElement("button");
       b.textContent=it.emoji+" "+it.word;
       b.onclick=()=>{guideAudio.src=`audio/${it.id}-word.mp3?v=${ASSET_V}`;
-        guideAudio.play().catch(()=>{});
+        safePlay();
         en.querySelectorAll("button").forEach(x=>x.classList.remove("sel"));
         b.classList.add("sel");sel={it,b}};en.appendChild(b)});
     shuffle(roundItems).forEach(it=>{const b=document.createElement("button");
       b.textContent=it.zh;
       b.onclick=()=>{if(!sel||b.disabled)return;
+        if(runState&&runState.restarting)return;
         if(sel.it.id===it.id){sel.b.classList.add("done");b.classList.add("done");
           sel.b.disabled=b.disabled=true;done++;sel=null;lastWrongPair="";combo++;
           attack(gid,"matching",(20/items.length)*(combo>=3?1.5:1),false,{combo});
           document.getElementById("st").innerHTML=
-            `<b>🫧 配對成功，彈中精靈了！${combo>=3?" 🔥連擊 "+combo:""}</b>`;
+            `<b>🪙 配對成功，往前跳一格拿金幣！${combo>=3?" 🔥連擊 "+combo:""}</b>`;
           if(done===roundItems.length){
             if(round===0){round=1;setTimeout(playRound,700)}
             else{clearInterval(timerInt);
@@ -948,8 +1289,8 @@ function matching(gid){
           lastWrongPair=pair;mistakes++;combo=0;
           const restarting=wrongAnswer(gid,"matching");
           document.getElementById("st").innerHTML=restarting
-            ?"<b>🫧 愛心用完了…</b>"
-            :`<b>🫧 被泡泡困住了！愛心剩 ${runState.hearts} 顆，再想想看喔！（錯誤 ${mistakes} 次）</b>`}};
+            ?"<b>💔 愛心用完了，回到這一關起點…</b>"
+            :`<b>🕳️ 掉進小坑了！愛心剩 ${runState.hearts} 顆，爬出來再想想看喔！（錯誤 ${mistakes} 次）</b>`}};
       zh.appendChild(b)});
   }
   playRound();
@@ -1007,6 +1348,7 @@ function spelling(gid){
         if(filled.every(f=>f!==null))check()});
     }
     function check(){
+      if(runState&&runState.restarting)return;
       const built=chars.map((c,idx)=>filled[idx]==="fixed"?c:tiles[filled[idx]].c).join("");
       if(built.toLowerCase()===it.word.toLowerCase()){
         answered=true;
@@ -1014,8 +1356,8 @@ function spelling(gid){
         else combo=0;
         attack(gid,"spelling",(20/items.length)*(wrong===0?1:0.6),false,{combo});
         guideAudio.src=`audio/${it.id}-word.mp3?v=${ASSET_V}`;
-        guideAudio.play().catch(()=>{});
-        st.innerHTML=`<b style="font-size:24px">🎉 拼對了！${esc(it.word)} ${esc(it.zh)}</b>`;
+        safePlay();
+        st.innerHTML=`<b style="font-size:24px">🎉 拼對了，往前跳一格拿金幣！${esc(it.word)} ${esc(it.zh)}</b>`;
         celebrate(90);i++;setTimeout(q,1600);
       }else{
         wrong++;combo=0;
@@ -1024,12 +1366,12 @@ function spelling(gid){
         slotsEl.classList.add("shake");
         tiles.forEach(t=>t.used=false);
         chars.forEach((c,idx)=>{if(filled[idx]!=="fixed")filled[idx]=null});
-        if(restarting){st.innerHTML="<b>🫧 愛心用完了…</b>"}
+        if(restarting){st.innerHTML="<b>💔 愛心用完了，回到這一關起點…</b>"}
         else if(wrong>=2){
-          st.innerHTML=`<b>🫧 被泡泡困住了，愛心剩 ${runState.hearts} 顆。提示一下：<span style="font-size:28px;color:#d84315">${esc(it.word)}</span>，記起來再拼一次！</b>`;
+          st.innerHTML=`<b>🕳️ 掉進小坑了，愛心剩 ${runState.hearts} 顆。提示一下：<span style="font-size:28px;color:#d84315">${esc(it.word)}</span>，記起來再拼一次！</b>`;
           setTimeout(()=>{if(!answered&&token===pageToken)
             st.innerHTML="<b>換你拼拼看！</b>"},2600);
-        }else st.innerHTML=`<b>🫧 差一點點，被泡泡困住了！愛心剩 ${runState.hearts} 顆，再拼一次喔！</b>`;
+        }else st.innerHTML=`<b>🕳️ 差一點點，掉進小坑了！愛心剩 ${runState.hearts} 顆，爬出來再拼一次喔！</b>`;
         render();
       }
     }
@@ -1043,6 +1385,8 @@ function spelling(gid){
   q();
 }
 
+window.__game={get prog(){return prog},get runState(){return runState},
+ isUnlocked,starsFor,totalStars,UNLOCK_RULE,ASSET_V};
 fetch("items.json?v="+ASSET_V,{cache:"no-store"}).then(r=>r.json()).then(d=>{
   GROUPS=d.groups;ITEMS=d.items;home()})
  .catch(()=>{app.innerHTML='<div class="card"><p class="err">教材載入失敗，請重新整理頁面。</p></div>'});
