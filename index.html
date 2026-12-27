@@ -57,7 +57,7 @@ u.bad{text-decoration-color:#e53935;text-decoration-thickness:5px;text-underline
 .err{color:#c62828;font-weight:900;font-size:19px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:760px;margin:auto}
 .choice{background:#fff;border:4px solid #bfe0f2;border-radius:24px;padding:18px;font-size:20px;font-weight:700;cursor:pointer;text-align:center}
-.choice .emoji{font-size:58px}.choice.wrong{opacity:.35}.choice.right{border-color:#43a047;background:#e8f5e9}
+.choice .emoji{font-size:58px}.choice .en{font-size:17px;font-weight:800;color:#1565c0;margin-top:2px;letter-spacing:.02em}.choice.wrong{opacity:.35}.choice.right{border-color:#43a047;background:#e8f5e9}
 .match{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:760px;margin:auto}
 .match button{background:#fff;color:#1d3557;border:3px solid #bfe0f2;font-size:18px;border-radius:16px;box-shadow:0 3px 0 rgba(0,0,0,.12)}
 .match button.sel{background:#fff3c4;border-color:#f2b705}.match button.done{opacity:.3}
@@ -68,7 +68,7 @@ a{color:#e4572e;font-weight:900}
 <canvas id="fx"></canvas><div class="wrap" id="app"></div>
 <script>
 const API_BASE = window.FOOD_IDIOMS_API || "https://food-idioms-score.sharlicewu.workers.dev";
-const ASSET_V="20251225c"; // bump when items/audio change so browsers do not serve stale cache
+const ASSET_V="20261227replay1"; // bump when items/audio change so browsers do not serve stale cache
 let ITEMS=[], name=localStorage.getItem("fi_name")||"";
 let prog=JSON.parse(localStorage.getItem("fi_prog")||'{"word":{},"sentence":{},"matching":0,"listening":0,"last":""}');
 const save=()=>{localStorage.setItem("fi_prog",JSON.stringify(prog));localStorage.setItem("fi_name",name)};
@@ -161,7 +161,7 @@ function home(){
       let key=haveSaved?savedKey:prompt("老師密碼");
       if(!key)return;
       setLoading(true);
-      const load=k=>fetch(API_BASE+"/api/teacher?key="+encodeURIComponent(k));
+      const load=k=>fetch(API_BASE+"/api/teacher?limit=200&key="+encodeURIComponent(k));
       let r;
       try{r=await load(key)}
       catch(e){alert("連不上成績後台，請檢查網路再試一次");return}
@@ -177,14 +177,22 @@ function home(){
       else if(!r.ok){alert("連不上成績後台，請檢查網路再試一次");return}
       localStorage.setItem("teacherKey",key);localStorage.setItem("teacherKeyAt",Date.now());
       const d=await r.json(); pageToken++;
-      const all=d.attempts||[], shown=all.slice(0,200);
-      app.innerHTML=`<h1>老師看成績</h1><p style="text-align:center"><button class="pale" onclick="home()">🏠 首頁</button>
-      <a href="${API_BASE}/api/teacher.csv?key=${encodeURIComponent(key)}"><button class="secondary">下載 CSV</button></a></p>
-      <p class="note">共 ${all.length} 筆${all.length>shown.length?`，先顯示最新 ${shown.length} 筆，全部請下載 CSV`:""}</p>`+
-      shown.map(a=>`<div class="card wide" style="text-align:left"><b>${esc(a.name)}</b> ${esc(a.kind)}
+      const shown=d.attempts||[], total=d.total??shown.length;
+      const card=a=>`<div class="card wide" style="text-align:left"><b>${esc(a.name)}</b> ${esc(a.kind)}
         ${esc(a.target||"")} <b>${a.score??""} 分</b><br><small>${new Date(a.ts*1000).toLocaleString()}
         AI 聽到：${esc(a.transcript||"")} ${esc(a.detail||"")}</small>
-        ${a.audioFile?`<br><audio controls preload="none" src="${API_BASE}/api/audio?file=${encodeURIComponent(a.audioFile)}&key=${encodeURIComponent(key)}"></audio>`:""}</div>`).join("");
+        ${a.audioFile?`<br><audio controls preload="none" src="${API_BASE}/api/audio?file=${encodeURIComponent(a.audioFile)}&key=${encodeURIComponent(key)}"></audio>`:""}</div>`;
+      app.innerHTML=`<h1>老師看成績</h1><p style="text-align:center"><button class="pale" onclick="home()">🏠 首頁</button>
+      <a href="${API_BASE}/api/teacher.csv?key=${encodeURIComponent(key)}"><button class="secondary">下載 CSV</button></a></p>
+      <p class="note">共 ${total} 筆${total>shown.length?`，先顯示最新 ${shown.length} 筆，全部請下載 CSV`:""}</p>
+      <div id="scoreList">${shown.slice(0,50).map(card).join("")}</div>`;
+      // Render the rest in chunks so first scores appear at once.
+      let idx=50; const tok=pageToken;
+      const more=()=>{ if(tok!==pageToken||idx>=shown.length)return;
+        const el=document.getElementById("scoreList"); if(!el)return;
+        el.insertAdjacentHTML("beforeend",shown.slice(idx,idx+50).map(card).join(""));
+        idx+=50; if(idx<shown.length)setTimeout(more,30); };
+      if(idx<shown.length)setTimeout(more,30);
     }finally{ window.__teacherBusy=false; setLoading(false); }
   };
 }
@@ -196,18 +204,18 @@ function encodeWav(chunks,sampleRate){
   const buf=new Float32Array(total); let off=0;
   for(const c of chunks){buf.set(c,off);off+=c.length}
   let peak=0; for(let i=0;i<total;i++){const a=Math.abs(buf[i]);if(a>peak)peak=a}
-  if(peak<0.006)return null; // near-silence: do not send to Whisper (it hallucinates)
+  if(peak<0.003)return null; // near-silence: do not send to Whisper (it hallucinates)
   // trim leading/trailing silence (20ms windows), keep 150ms padding
   const win=Math.max(1,Math.floor(sampleRate*0.02)), nw=Math.ceil(total/win);
   const wrms=new Float32Array(nw); let maxRms=0;
   for(let w=0;w<nw;w++){let sum=0;const a=w*win,b=Math.min(total,a+win);
     for(let i=a;i<b;i++)sum+=buf[i]*buf[i];
     wrms[w]=Math.sqrt(sum/Math.max(1,b-a)); if(wrms[w]>maxRms)maxRms=wrms[w]}
-  const thr=Math.max(0.003,maxRms*0.10);
+  const thr=Math.max(0.0015,maxRms*0.08);
   let first=0,last=nw-1;
   while(first<nw&&wrms[first]<=thr)first++;
   while(last>first&&wrms[last]<=thr)last--;
-  const pad=Math.floor(sampleRate*0.15);
+  const pad=Math.floor(sampleRate*0.30);
   const startS=Math.max(0,first*win-pad), endS=Math.min(total,(last+1)*win+pad);
   const seg=buf.subarray(startS,endS);
   // normalize quiet iOS mic level up (cap gain so noise is not blown up)
@@ -241,6 +249,7 @@ async function recordStage(kind,idx){
   const it=ITEMS[idx], target=kind==="word"?it.word:it.sentence;
   prog.last=kind+":"+idx;save();
   let state="guide"; // guide -> recording -> scoring -> done ; never advance unless done
+  let flow=0,cancelRec=null,advanceTimer=null; // flow cancels stale guide/record/score callbacks (replay anytime)
   app.innerHTML=`<div class="sticky"><button class="pale" id="homeBtn">🏠 首頁</button>
     <span>${kind==="word"?"🍎 單字卡":"🎤 唸句子"} ${idx+1}/16</span>
     <label><input type="checkbox" id="auto" ${auto?"checked":""}> 🤖 全自動</label></div>
@@ -255,57 +264,68 @@ async function recordStage(kind,idx){
    <button class="pale" id="next">下一個 ➡</button></p></div>`;
   const st=()=>document.getElementById("st");
   document.getElementById("auto").onchange=e=>auto=e.target.checked;
-  document.getElementById("homeBtn").onclick=()=>{state="left";guideAudio.pause();home()};
-  document.getElementById("prev").onclick=()=>{if(state!=="recording"&&state!=="scoring"){guideAudio.pause();recordStage(kind,idx-1)}};
-  document.getElementById("next").onclick=()=>{if(state!=="recording"&&state!=="scoring"){guideAudio.pause();recordStage(kind,idx+1)}};
+  document.getElementById("homeBtn").onclick=()=>{flow++;if(cancelRec)cancelRec();if(advanceTimer)clearTimeout(advanceTimer);state="left";guideAudio.pause();home()};
+  document.getElementById("prev").onclick=()=>{if(state!=="scoring"){flow++;if(cancelRec)cancelRec();guideAudio.pause();recordStage(kind,idx-1)}};
+  document.getElementById("next").onclick=()=>{if(state!=="scoring"){flow++;if(cancelRec)cancelRec();guideAudio.pause();recordStage(kind,idx+1)}};
 
-  function playGuide(){
+  function playGuide(myFlow){
     return new Promise(resolve=>{
       guideAudio.pause();
       guideAudio.src=`audio/${it.id}-${kind}.mp3?v=${ASSET_V}`;
       let done=false;
-      const finish=ok=>{if(done)return;done=true;guideAudio.onended=null;clearTimeout(timer);resolve(ok)};
+      const finish=ok=>{if(done)return;done=true;clearTimeout(timer);if(myFlow===flow)guideAudio.onended=null;resolve(ok&&myFlow===flow)};
       const timer=setTimeout(()=>finish(true),20000);
       guideAudio.onended=()=>finish(true);
       guideAudio.play().catch(()=>finish(false));
     });
   }
   async function guideThenRecord(){
-    if(token!==pageToken||state!=="guide")return;
+    const myFlow=++flow;
+    if(token!==pageToken)return;
+    state="guide";
     st().innerHTML='<span class="listen">🔊 先聽老師唸…</span>';
-    const ok=await playGuide();
-    if(token!==pageToken||state!=="guide")return;
+    const ok=await playGuide(myFlow);
+    if(token!==pageToken||myFlow!==flow||state!=="guide")return;
     if(!ok){st().innerHTML='<span class="err">按「再聽一次」聽老師唸，聽完會自動錄音喔！</span>';return}
     if(auto){await new Promise(r=>setTimeout(r,600));
-      if(token===pageToken&&state==="guide")doRecord()}
+      if(token===pageToken&&myFlow===flow&&state==="guide")doRecord(myFlow)}
     else st().innerHTML='<span class="turn">🎤 按「現在就錄音」開始</span>';
   }
   document.getElementById("replay").onclick=()=>{
-    if(state==="recording"||state==="scoring")return;
+    if(state==="scoring")return; // already submitted; brief wait for score
+    // Wu 2026-12-27: replay anytime, even while recording wait has started.
+    // Discard partial capture (never scored, guide voice never recorded),
+    // cancel auto-advance, replay guide, then restart auto/manual flow.
+    flow++; if(cancelRec)cancelRec(); cancelRec=null;
+    if(advanceTimer)clearTimeout(advanceTimer);
+    document.getElementById("result").innerHTML="";
     state="guide";guideThenRecord()};
-  document.getElementById("rec").onclick=()=>{if(state!=="recording"&&state!=="scoring"){ensureCtx();guideAudio.pause();state="guide";doRecord()}};
+  document.getElementById("rec").onclick=()=>{if(state!=="recording"&&state!=="scoring"){ensureCtx();flow++;guideAudio.pause();state="guide";doRecord(flow)}};
   guideThenRecord();
 
-  async function doRecord(){
-    if(token!==pageToken||state==="recording"||state==="scoring")return;
+  async function doRecord(myFlow=flow){
+    if(token!==pageToken||myFlow!==flow||state==="recording"||state==="scoring")return;
     state="recording";
     let stream;
     try{stream=await ensureMic()}catch(e){
       state="guide";
       st().innerHTML='<span class="err">麥克風被擋住了：請按「允許」；若按過不允許，點網址列圖示→網站設定→麥克風→允許，再按「現在就錄音」。</span>';
       return}
-    if(token!==pageToken)return;
+    if(token!==pageToken||myFlow!==flow)return;
     guideAudio.pause();
     st().innerHTML='<span class="turn">🎤 輪到你唸了，大聲唸出來！</span>';
     const ctx=ensureCtx();
     try{await ctx.resume()}catch(e){}
+    if(myFlow!==flow)return;
     if(ctx.state!=="running"){state="guide";
       st().innerHTML='<span class="err">按「現在就錄音」開始錄音喔！</span>';return}
     const src=ctx.createMediaStreamSource(stream);
     const proc=ctx.createScriptProcessor(4096,1,1);
+    fetch(API_BASE+"/",{method:"GET"}).catch(()=>{}); // warm worker while speaking
     const chunks=[];let spoke=false,silenceStart=0,stopped=false,maxRms=0;
+    cancelRec=()=>{stopped=true;chunks.length=0;try{proc.onaudioprocess=null;src.disconnect();proc.disconnect();mute.disconnect()}catch(e){}};
     const t0=performance.now();
-    const maxMs=kind==="word"?6000:12000, silenceMs=kind==="word"?1200:1800;
+    const maxMs=kind==="word"?8000:14000, silenceMs=kind==="word"?750:1100;
     proc.onaudioprocess=e=>{
       if(stopped)return;
       const d=e.inputBuffer.getChannelData(0);
@@ -315,8 +335,8 @@ async function recordStage(kind,idx){
       const now=performance.now();
       if(rms>maxRms)maxRms=rms;
       // iOS mic level via WebAudio is often very quiet: low, adaptive threshold
-      if(rms>0.008){spoke=true;silenceStart=0}
-      else if(spoke&&rms<Math.max(0.004,maxRms*0.12)){if(!silenceStart)silenceStart=now;
+      if(rms>0.004){spoke=true;silenceStart=0}
+      else if(spoke&&rms<Math.max(0.002,maxRms*0.12)){if(!silenceStart)silenceStart=now;
         if(now-silenceStart>silenceMs)stop()}
       else silenceStart=0;
       if(now-t0>maxMs)stop();
@@ -328,11 +348,12 @@ async function recordStage(kind,idx){
       proc.onaudioprocess=null;
       try{src.disconnect();proc.disconnect();mute.disconnect()}catch(e){}
       const rate=ctx.sampleRate; // keep shared ctx alive for next item
-      if(token!==pageToken)return;
+      cancelRec=null;
+      if(token!==pageToken||myFlow!==flow)return;
       const wav=encodeWav(chunks,rate);
       if(!wav){state="guide";
         st().innerHTML='<span class="err">沒聽清楚，再唸一次大聲一點喔！</span>';
-        if(auto)setTimeout(()=>{if(token===pageToken&&state==="guide")guideThenRecord()},1200);
+        if(auto)setTimeout(()=>{if(token===pageToken&&myFlow===flow&&state==="guide")guideThenRecord()},1200);
         return}
       state="scoring";
       st().innerHTML='<span class="scoring">🤖 AI 評分中…</span>';
@@ -344,17 +365,17 @@ async function recordStage(kind,idx){
           headers:{"Content-Type":"application/json"},
           body:JSON.stringify({name,kind,itemId:it.id,target,attempt,audioBase64:bytesToB64(wav),mime:"audio/wav"})});
         const d=await resp.json();
-        if(token!==pageToken)return;
+        if(token!==pageToken||myFlow!==flow)return;
         if(d.notHeard){attemptCounts[attKey]--;state="guide";
           st().innerHTML='<span class="err">沒聽清楚，再唸一次大聲一點喔！</span>';
-          if(auto)setTimeout(()=>{if(token===pageToken&&state==="guide")guideThenRecord()},1200);
+          if(auto)setTimeout(()=>{if(token===pageToken&&myFlow===flow&&state==="guide")guideThenRecord()},1200);
           return}
         if(d.error)throw new Error(d.error);
         {const tw=target.split(/\s+/).length, hw=(d.transcript||"").trim().split(/\s+/).filter(Boolean).length;
          const halluc=/thank you|thanks for watching|please subscribe/i.test(d.transcript||"")&&!/thank/i.test(target);
          if(halluc||hw>Math.max(tw*3,tw+10)){attemptCounts[attKey]--;state="guide";
            st().innerHTML='<span class="err">沒聽清楚，再唸一次大聲一點喔！</span>';
-           if(auto)setTimeout(()=>{if(token===pageToken&&state==="guide")guideThenRecord()},1200);
+           if(auto)setTimeout(()=>{if(token===pageToken&&myFlow===flow&&state==="guide")guideThenRecord()},1200);
            return}}
         prog[kind][it.id]=Math.max(prog[kind][it.id]||0,d.score);save();
         state="done";
@@ -370,8 +391,8 @@ async function recordStage(kind,idx){
           <button class="secondary" id="stay">留在這題再練</button>`;
         celebrate(d.score);st().innerHTML="";
         let go=true;
-        const advanceTimer=auto?setTimeout(()=>{
-          if(go&&token===pageToken&&state==="done")recordStage(kind,idx+1)},6000):null;
+        advanceTimer=auto?setTimeout(()=>{
+          if(go&&token===pageToken&&state==="done")recordStage(kind,idx+1)},kind==="word"?2500:3200):null;
         document.getElementById("stay").onclick=()=>{
           go=false;if(advanceTimer)clearTimeout(advanceTimer);
           document.getElementById("result").innerHTML="";
@@ -451,7 +472,7 @@ function listening(){
      <p style="text-align:center;font-size:20px;font-weight:700">聽發音，選出正確的圖和中文！</p>
      <p style="text-align:center"><button class="secondary" id="replay">🔊 再聽一次</button></p>
      <div class="grid">${opts.map(o=>`<div class="choice" data-id="${o.id}">
-       <div class="emoji">${o.emoji}</div><div>${esc(o.zh)}</div></div>`).join("")}</div>
+       <div class="emoji">${o.emoji}</div><div>${esc(o.zh)}</div><div class="en">${esc(o.word)}</div></div>`).join("")}</div>
      <p class="status" id="st"></p>`;
     const play=()=>{guideAudio.src=`audio/${it.id}-word.mp3?v=${ASSET_V}`;guideAudio.play().catch(()=>{})};
     document.getElementById("replay").onclick=play;play();
