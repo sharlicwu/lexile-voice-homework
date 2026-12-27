@@ -74,7 +74,7 @@ a{color:#e4572e;font-weight:900}
 <canvas id="fx"></canvas><div class="wrap" id="app"></div>
 <script>
 const API_BASE = window.FOOD_IDIOMS_API || "https://food-idioms-score.sharlicewu.workers.dev";
-const ASSET_V="20261226tugboat8"; // bump when items/audio change so browsers do not serve stale cache
+const ASSET_V="20261227tugboat9"; // bump when items/audio change so browsers do not serve stale cache
 let ITEMS=[], name=localStorage.getItem("tug_name")||"";
 let prog=JSON.parse(localStorage.getItem("tug_prog")||'{"word":{},"sentence":{},"matching":0,"listening":0,"last":""}');
 const save=()=>{localStorage.setItem("tug_prog",JSON.stringify(prog));localStorage.setItem("tug_name",name)};
@@ -255,6 +255,7 @@ async function recordStage(kind,idx){
   const it=ITEMS[idx], target=kind==="word"?it.word:it.sentence;
   prog.last=kind+":"+idx;save();
   let state="guide"; // guide -> recording -> scoring -> done ; never advance unless done
+  let flow=0,cancelRec=null,advanceTimer=null; // flow cancels stale guide/record/score callbacks (replay anytime)
   app.innerHTML=`<div class="sticky"><button class="pale" id="homeBtn">🏠 首頁</button>
     <span>${kind==="word"?"🛥️ 單字卡":"🎤 唸句子"} ${idx+1}/12</span>
     <label><input type="checkbox" id="auto" ${auto?"checked":""}> 🤖 全自動</label></div>
@@ -269,56 +270,66 @@ async function recordStage(kind,idx){
    <button class="pale" id="next">下一個 ➡</button></p></div>`;
   const st=()=>document.getElementById("st");
   document.getElementById("auto").onchange=e=>auto=e.target.checked;
-  document.getElementById("homeBtn").onclick=()=>{state="left";guideAudio.pause();home()};
-  document.getElementById("prev").onclick=()=>{if(state!=="recording"&&state!=="scoring"){guideAudio.pause();recordStage(kind,idx-1)}};
-  document.getElementById("next").onclick=()=>{if(state!=="recording"&&state!=="scoring"){guideAudio.pause();recordStage(kind,idx+1)}};
+  document.getElementById("homeBtn").onclick=()=>{flow++;if(cancelRec)cancelRec();if(advanceTimer)clearTimeout(advanceTimer);state="left";guideAudio.pause();home()};
+  document.getElementById("prev").onclick=()=>{if(state!=="scoring"){flow++;if(cancelRec)cancelRec();guideAudio.pause();recordStage(kind,idx-1)}};
+  document.getElementById("next").onclick=()=>{if(state!=="scoring"){flow++;if(cancelRec)cancelRec();guideAudio.pause();recordStage(kind,idx+1)}};
 
-  function playGuide(){
+  function playGuide(myFlow){
     return new Promise(resolve=>{
       guideAudio.pause();
       guideAudio.src=`audio/${it.id}-${kind}.mp3?v=${ASSET_V}`;
       let done=false;
-      const finish=ok=>{if(done)return;done=true;guideAudio.onended=null;clearTimeout(timer);resolve(ok)};
+      const finish=ok=>{if(done)return;done=true;clearTimeout(timer);if(myFlow===flow)guideAudio.onended=null;resolve(ok&&myFlow===flow)};
       const timer=setTimeout(()=>finish(true),20000);
       guideAudio.onended=()=>finish(true);
       guideAudio.play().catch(()=>finish(false));
     });
   }
   async function guideThenRecord(){
-    if(token!==pageToken||state!=="guide")return;
+    const myFlow=++flow;
+    if(token!==pageToken)return;
+    state="guide";
     st().innerHTML='<span class="listen">🔊 先聽老師唸…</span>';
-    const ok=await playGuide();
-    if(token!==pageToken||state!=="guide")return;
+    const ok=await playGuide(myFlow);
+    if(token!==pageToken||myFlow!==flow||state!=="guide")return;
     if(!ok){st().innerHTML='<span class="err">按「再聽一次」聽老師唸，聽完會自動錄音喔！</span>';return}
     if(auto){await new Promise(r=>setTimeout(r,350));
-      if(token===pageToken&&state==="guide")doRecord()}
+      if(token===pageToken&&myFlow===flow&&state==="guide")doRecord(myFlow)}
     else st().innerHTML='<span class="turn">🎤 按「現在就錄音」開始</span>';
   }
   document.getElementById("replay").onclick=()=>{
-    if(state==="recording"||state==="scoring")return;
+    if(state==="scoring")return; // already submitted; brief wait for score
+    // Wu 2026-12-27: replay anytime, even while recording wait has started.
+    // Discard partial capture (never scored, guide voice never recorded),
+    // cancel auto-advance, replay guide, then restart auto/manual flow.
+    flow++; if(cancelRec)cancelRec(); cancelRec=null;
+    if(advanceTimer)clearTimeout(advanceTimer);
+    document.getElementById("result").innerHTML="";
     state="guide";guideThenRecord()};
-  document.getElementById("rec").onclick=()=>{if(state!=="recording"&&state!=="scoring"){ensureCtx();guideAudio.pause();state="guide";doRecord()}};
+  document.getElementById("rec").onclick=()=>{if(state!=="recording"&&state!=="scoring"){ensureCtx();flow++;guideAudio.pause();state="guide";doRecord(flow)}};
   guideThenRecord();
 
-  async function doRecord(){
-    if(token!==pageToken||state==="recording"||state==="scoring")return;
+  async function doRecord(myFlow=flow){
+    if(token!==pageToken||myFlow!==flow||state==="recording"||state==="scoring")return;
     state="recording";
     let stream;
     try{stream=await ensureMic()}catch(e){
       state="guide";
       st().innerHTML='<span class="err">麥克風被擋住了：請按「允許」；若按過不允許，點網址列圖示→網站設定→麥克風→允許，再按「現在就錄音」。</span>';
       return}
-    if(token!==pageToken)return;
+    if(token!==pageToken||myFlow!==flow)return;
     guideAudio.pause();
     st().innerHTML='<span class="turn">🎤 輪到你唸了，大聲唸出來！</span>';
     const ctx=ensureCtx();
     try{await ctx.resume()}catch(e){}
+    if(myFlow!==flow)return;
     if(ctx.state!=="running"){state="guide";
       st().innerHTML='<span class="err">按「現在就錄音」開始錄音喔！</span>';return}
     const src=ctx.createMediaStreamSource(stream);
     const proc=ctx.createScriptProcessor(4096,1,1);
     fetch(API_BASE+"/",{method:"GET"}).catch(()=>{}); // warm worker while speaking
     const chunks=[];let spoke=false,silenceStart=0,stopped=false,maxRms=0;
+    cancelRec=()=>{stopped=true;chunks.length=0;try{proc.onaudioprocess=null;src.disconnect();proc.disconnect();mute.disconnect()}catch(e){}};
     const t0=performance.now();
     const maxMs=kind==="word"?8000:14000, silenceMs=kind==="word"?750:1100; // Wu 2026-12-26: score+next ASAP; 750ms still > typical intra-word gap
     proc.onaudioprocess=e=>{
@@ -343,13 +354,14 @@ async function recordStage(kind,idx){
       proc.onaudioprocess=null;
       try{src.disconnect();proc.disconnect();mute.disconnect()}catch(e){}
       const rate=ctx.sampleRate; // keep shared ctx alive for next item
-      if(token!==pageToken)return;
+      cancelRec=null;
+      if(token!==pageToken||myFlow!==flow)return;
       state="scoring";
       st().innerHTML='<span class="scoring">🤖 AI 評分中<span class="dots"></span></span>';
       const wav=encodeWav(chunks,rate);
       if(!wav){state="guide";
         st().innerHTML='<span class="err">沒聽清楚，再唸一次大聲一點喔！</span>';
-        if(auto)setTimeout(()=>{if(token===pageToken&&state==="guide")guideThenRecord()},1200);
+        if(auto)setTimeout(()=>{if(token===pageToken&&myFlow===flow&&state==="guide")guideThenRecord()},1200);
         return}
       // indicator already shown at stop()
       const attKey=kind+":"+it.id;
@@ -360,17 +372,17 @@ async function recordStage(kind,idx){
           headers:{"Content-Type":"application/json"},
           body:JSON.stringify({name,kind,itemId:it.id,target,attempt,audioBase64:bytesToB64(wav),mime:"audio/wav"})});
         const d=await resp.json();
-        if(token!==pageToken)return;
+        if(token!==pageToken||myFlow!==flow)return;
         if(d.notHeard){attemptCounts[attKey]--;state="guide";
           st().innerHTML='<span class="err">沒聽清楚，再唸一次大聲一點喔！</span>';
-          if(auto)setTimeout(()=>{if(token===pageToken&&state==="guide")guideThenRecord()},1200);
+          if(auto)setTimeout(()=>{if(token===pageToken&&myFlow===flow&&state==="guide")guideThenRecord()},1200);
           return}
         if(d.error)throw new Error(d.error);
         {const tw=target.split(/\s+/).length, hw=(d.transcript||"").trim().split(/\s+/).filter(Boolean).length;
          const halluc=/thank you|thanks for watching|please subscribe/i.test(d.transcript||"")&&!/thank/i.test(target);
          if(halluc||hw>Math.max(tw*3,tw+10)){attemptCounts[attKey]--;state="guide";
            st().innerHTML='<span class="err">沒聽清楚，再唸一次大聲一點喔！</span>';
-           if(auto)setTimeout(()=>{if(token===pageToken&&state==="guide")guideThenRecord()},1200);
+           if(auto)setTimeout(()=>{if(token===pageToken&&myFlow===flow&&state==="guide")guideThenRecord()},1200);
            return}}
         prog[kind][it.id]=Math.max(prog[kind][it.id]||0,d.score);save();
         state="done";
@@ -386,7 +398,7 @@ async function recordStage(kind,idx){
           <button class="secondary" id="stay">留在這題再練</button>`;
         celebrate(d.score);st().innerHTML="";
         let go=true;
-        const advanceTimer=auto?setTimeout(()=>{
+        advanceTimer=auto?setTimeout(()=>{
           if(go&&token===pageToken&&state==="done")recordStage(kind,idx+1)},kind==="word"?2500:3200):null; // was 6000: kids see score, then move on
         document.getElementById("stay").onclick=()=>{
           go=false;if(advanceTimer)clearTimeout(advanceTimer);
