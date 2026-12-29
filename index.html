@@ -68,7 +68,7 @@ a{color:#e4572e;font-weight:900}
 <canvas id="fx"></canvas><div class="wrap" id="app"></div>
 <script>
 const API_BASE = window.FOOD_IDIOMS_API || "https://food-idioms-score.sharlicewu.workers.dev";
-const ASSET_V="20261227replay3t"; // bump when items/audio change so browsers do not serve stale cache
+const ASSET_V="20261229jenny1"; // bump when items/audio change so browsers do not serve stale cache
 let ITEMS=[], name=localStorage.getItem("fi_name")||"";
 let prog=JSON.parse(localStorage.getItem("fi_prog")||'{"word":{},"sentence":{},"matching":0,"listening":0,"last":""}');
 const save=()=>{localStorage.setItem("fi_prog",JSON.stringify(prog));localStorage.setItem("fi_name",name)};
@@ -325,7 +325,7 @@ async function recordStage(kind,idx){
     const chunks=[];let spoke=false,silenceStart=0,stopped=false,maxRms=0;
     cancelRec=()=>{stopped=true;chunks.length=0;try{proc.onaudioprocess=null;src.disconnect();proc.disconnect();mute.disconnect()}catch(e){}};
     const t0=performance.now();
-    const maxMs=kind==="word"?8000:14000, silenceMs=kind==="word"?750:1100;
+    const maxMs=kind==="word"?10000:18000, silenceMs=kind==="word"?1200:2500; // Wu 2026-12-29: longer pause, students finish speaking before scoring
     proc.onaudioprocess=e=>{
       if(stopped)return;
       const d=e.inputBuffer.getChannelData(0);
