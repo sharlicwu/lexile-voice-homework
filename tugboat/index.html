@@ -74,7 +74,7 @@ a{color:#e4572e;font-weight:900}
 <canvas id="fx"></canvas><div class="wrap" id="app"></div>
 <script>
 const API_BASE = window.FOOD_IDIOMS_API || "https://food-idioms-score.sharlicewu.workers.dev";
-const ASSET_V="20261227tugboat11t"; // bump when items/audio change so browsers do not serve stale cache
+const ASSET_V="20261230tugboatJenny2"; // bump when items/audio change so browsers do not serve stale cache
 let ITEMS=[], name=localStorage.getItem("tug_name")||"";
 let prog=JSON.parse(localStorage.getItem("tug_prog")||'{"word":{},"sentence":{},"matching":0,"listening":0,"last":""}');
 const save=()=>{localStorage.setItem("tug_prog",JSON.stringify(prog));localStorage.setItem("tug_name",name)};
@@ -182,7 +182,7 @@ function home(){
     <p class="status"><span class="scoring">⏳ 載入成績中，請稍等…</span></p></div>`;
     try{
       let r;
-      try{r=await fetch(API_BASE+"/api/teacher?key="+encodeURIComponent(key))}
+      try{r=await fetch(API_BASE+"/api/teacher?limit=1000&key="+encodeURIComponent(key))}
       catch(e){showTeacherLogin("連不上成績後台，請檢查網路再試一次");return}
       if(r.status===403){
         localStorage.removeItem("teacherKey");localStorage.removeItem("teacherKeyAt");
@@ -190,14 +190,25 @@ function home(){
       if(!r.ok){showTeacherLogin("連不上成績後台，請檢查網路再試一次");return}
       localStorage.setItem("teacherKey",key);localStorage.setItem("teacherKeyAt",Date.now());
       const d=await r.json();
-      const all=d.attempts||[], shown=all.slice(0,200);
+      // Wu 2026-12-30: teacher scores separate per reader link, never mixed.
+      // Keep only this pack's items (by itemId); other readers / game records excluded.
+      const myIds=new Set(ITEMS.map(it=>it.id));
+      const all=(d.attempts||[]).filter(a=>myIds.has(a.itemId)), shown=all.slice(0,200);
       app.innerHTML=`<h1>老師看成績</h1><p style="text-align:center"><button class="pale" onclick="home()">🏠 首頁</button>
-      <a href="${API_BASE}/api/teacher.csv?key=${encodeURIComponent(key)}"><button class="secondary">下載 CSV</button></a></p>
+      <button class="secondary" id="teacherCsv">下載 CSV</button></p>
       <p class="note">共 ${all.length} 筆${all.length>shown.length?`，先顯示最新 ${shown.length} 筆，全部請下載 CSV`:""}</p>`+
       shown.map(a=>`<div class="card wide" style="text-align:left"><b>${esc(a.name)}</b> ${esc(a.kind)}
         ${esc(a.target||"")} <b>${a.score??""} 分</b><br><small>${new Date(a.ts*1000).toLocaleString()}
         AI 聽到：${esc(a.transcript||"")} ${esc(a.detail||"")}</small>
         ${a.audioFile?`<br><audio controls preload="none" src="${API_BASE}/api/audio?file=${encodeURIComponent(a.audioFile)}&key=${encodeURIComponent(key)}"></audio>`:""}</div>`).join("");
+      document.getElementById("teacherCsv").onclick=()=>{
+        const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+        const csv="\ufefftime,name,kind,item,target,transcript,score,detail\n"+all.map(a=>
+          [new Date(a.ts*1000).toISOString(),a.name,a.kind,a.itemId,a.target,a.transcript,a.score,a.detail].map(q).join(",")).join("\n");
+        const u=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+        const a=document.createElement("a");a.href=u;a.download="tugboat-scores.csv";a.click();
+        setTimeout(()=>URL.revokeObjectURL(u),5000);
+      };
     }catch(e){ showTeacherLogin("載入失敗，請再試一次"); }
     finally{ window.__teacherBusy=false; }
   }
@@ -331,7 +342,7 @@ async function recordStage(kind,idx){
     const chunks=[];let spoke=false,silenceStart=0,stopped=false,maxRms=0;
     cancelRec=()=>{stopped=true;chunks.length=0;try{proc.onaudioprocess=null;src.disconnect();proc.disconnect();mute.disconnect()}catch(e){}};
     const t0=performance.now();
-    const maxMs=kind==="word"?8000:14000, silenceMs=kind==="word"?750:1100; // Wu 2026-12-26: score+next ASAP; 750ms still > typical intra-word gap
+    const maxMs=kind==="word"?10000:18000, silenceMs=kind==="word"?1200:2500; // Wu 2026-12-29: longer pause, students finish speaking before scoring; 750ms still > typical intra-word gap
     proc.onaudioprocess=e=>{
       if(stopped)return;
       const d=e.inputBuffer.getChannelData(0);
