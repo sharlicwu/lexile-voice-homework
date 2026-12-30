@@ -70,7 +70,7 @@ a{color:#e4572e;font-weight:900}
 <canvas id="fx"></canvas><div class="wrap" id="app"><div class="card" style="text-align:center;margin-top:40px"><p style="font-weight:900;font-size:20px">載入中，請稍等…</p></div></div>
 <script>
 const API_BASE = window.FOOD_IDIOMS_API || "https://food-idioms-score.sharlicewu.workers.dev";
-const ASSET_V="20261230tornadoJenny3group1"; // bump when items/audio change so browsers do not serve stale cache
+const ASSET_V="20261230tornadoJenny3summarycsv1"; // bump when items/audio change so browsers do not serve stale cache
 let ITEMS=[], name=localStorage.getItem("tor_name")||"";
 let prog;try{prog=JSON.parse(localStorage.getItem("tor_prog")||"null")}catch(e){prog=null}
 if(!prog||typeof prog!=="object")prog={};
@@ -215,13 +215,24 @@ function home(){
           ${s.records.map(recHtml).join("")}</details>`).join("")
         :`<p class="note">目前還沒有學生練習紀錄</p>`)+`</div>`;
       app.innerHTML=`<h1>老師看成績</h1><p style="text-align:center"><button class="pale" onclick="home()">🏠 首頁</button>
-      <button class="secondary" id="teacherCsv">下載 CSV</button></p>
+      <button class="secondary" id="teacherSummaryCsv">下載學生總覽 CSV</button> <button class="secondary" id="teacherCsv">下載明細 CSV</button></p>
       <p class="note">共 ${all.length} 筆，依學生分組，點學生名字展開他的全部紀錄和錄音</p>`+summaryHtml;
       const searchEl=document.getElementById("teacherSearch");
       if(searchEl)searchEl.oninput=()=>{const q=searchEl.value.trim().toLowerCase();
         document.querySelectorAll(".studentGroup").forEach(g=>{
           const hit=!q||g.dataset.name.includes(q);
           g.style.display=hit?"":"none"; if(q&&hit)g.open=true; if(!q)g.open=false;});};
+      // Wu 2026-12-30: integrated summary CSV, one row per student.
+      document.getElementById("teacherSummaryCsv").onclick=()=>{
+        const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+        const csv="\ufeff學生,單字次數,句子次數,配對次數,聽音選圖次數,總次數,總平均,最後練習時間\n"+students.map(s=>
+          [s.name,s.counts.word,s.counts.sentence,s.counts.match,s.counts.listen,s.records.length,
+           s.scoreN?Math.round(s.scoreSum/s.scoreN*10)/10:"",
+           s.last?new Date(s.last*1000).toLocaleString():""].map(q).join(",")).join("\n");
+        const u=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+        const a=document.createElement("a");a.href=u;a.download="tornado-summary.csv";a.click();
+        setTimeout(()=>URL.revokeObjectURL(u),5000);
+      };
       document.getElementById("teacherCsv").onclick=()=>{
         const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
         const csv="\ufefftime,name,kind,item,target,transcript,score,detail\n"+all.map(a=>
