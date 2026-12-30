@@ -71,12 +71,14 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:9}
 a{color:#e4572e;font-weight:900}
 @media(max-width:560px){h1{font-size:46px}.hero h1{font-size:36px}.subtitle{font-size:14px;letter-spacing:.12em}.hero .foods{font-size:42px;letter-spacing:4px}.word{font-size:34px}.turn,.listen,.scoring{font-size:22px}}
 </style></head><body>
-<canvas id="fx"></canvas><div class="wrap" id="app"></div>
+<canvas id="fx"></canvas><div class="wrap" id="app"><div class="card" style="text-align:center;margin-top:40px"><p style="font-weight:900;font-size:20px">載入中，請稍等…</p></div></div>
 <script>
 const API_BASE = window.FOOD_IDIOMS_API || "https://food-idioms-score.sharlicewu.workers.dev";
-const ASSET_V="20261230tugboatJenny3"; // bump when items/audio change so browsers do not serve stale cache
+const ASSET_V="20261230tugboatJenny3summary1"; // bump when items/audio change so browsers do not serve stale cache
 let ITEMS=[], name=localStorage.getItem("tug_name")||"";
-let prog=JSON.parse(localStorage.getItem("tug_prog")||'{"word":{},"sentence":{},"matching":0,"listening":0,"last":""}');
+let prog;try{prog=JSON.parse(localStorage.getItem("tug_prog")||"null")}catch(e){prog=null}
+if(!prog||typeof prog!=="object")prog={};
+prog.word=prog.word&&typeof prog.word==="object"?prog.word:{};prog.sentence=prog.sentence&&typeof prog.sentence==="object"?prog.sentence:{};prog.matching=prog.matching||0;prog.listening=prog.listening||0;prog.last=prog.last||"";
 const save=()=>{localStorage.setItem("tug_prog",JSON.stringify(prog));localStorage.setItem("tug_name",name)};
 const app=document.getElementById("app");
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -193,13 +195,26 @@ function home(){
       // Wu 2026-12-30: teacher scores separate per reader link, never mixed.
       // Keep only this pack's items (by itemId); other readers / game records excluded.
       const myIds=new Set(ITEMS.map(it=>it.id));
-      const all=(d.attempts||[]).filter(a=>myIds.has(a.itemId)), shown=all.slice(0,200);
+      const all=(d.attempts||[]).filter(a=>myIds.has(a.itemId)||String(a.itemId||"").startsWith("tugboat-game-")), shown=all.slice(0,200);
+      const kindZh={word:"單字錄音",sentence:"句子錄音",match:"🧩 配對遊戲",matching:"🧩 配對遊戲",listen:"👂 聽音選圖",listening:"👂 聽音選圖"};
+      // Wu 2026-12-30: summary first - total/average + whether each student practiced.
+      const normKind=k=>({matching:"match",listening:"listen"}[k]||k);
+      const byStudent={};
+      all.forEach(a=>{const n=String(a.name||"（未填名字）").trim()||"（未填名字）";
+        const s=byStudent[n]||(byStudent[n]={name:n,last:0,counts:{word:0,sentence:0,match:0,listen:0},scoreSum:0,scoreN:0});
+        const k=normKind(a.kind); if(s.counts[k]!=null)s.counts[k]++;
+        if(a.ts>s.last)s.last=a.ts;
+        const sc=Number(a.score); if(Number.isFinite(sc)){s.scoreSum+=sc;s.scoreN++}});
+      const students=Object.values(byStudent).sort((x,y)=>y.last-x.last);
+      const summaryHtml=`<div class="card wide" style="text-align:left"><h2 style="margin:4px 0 8px">📊 學生練習總覽</h2>`+
+        (students.length?students.map(s=>`<div style="padding:8px 0;border-top:1px solid #0002"><b>${esc(s.name)}</b>　平均 <b>${s.scoreN?Math.round(s.scoreSum/s.scoreN):"—"} 分</b><br><small>單字 ${s.counts.word} 次・句子 ${s.counts.sentence} 次・配對 ${s.counts.match} 次・聽音 ${s.counts.listen} 次<br>最後練習：${s.last?new Date(s.last*1000).toLocaleString():"—"}</small></div>`).join("")
+        :`<p class="note">目前還沒有學生練習紀錄</p>`)+`</div><h2 style="text-align:center">練習明細</h2>`;
       app.innerHTML=`<h1>老師看成績</h1><p style="text-align:center"><button class="pale" onclick="home()">🏠 首頁</button>
       <button class="secondary" id="teacherCsv">下載 CSV</button></p>
-      <p class="note">共 ${all.length} 筆${all.length>shown.length?`，先顯示最新 ${shown.length} 筆，全部請下載 CSV`:""}</p>`+
-      shown.map(a=>`<div class="card wide" style="text-align:left"><b>${esc(a.name)}</b> ${esc(a.kind)}
+      <p class="note">共 ${all.length} 筆${all.length>shown.length?`，先顯示最新 ${shown.length} 筆，全部請下載 CSV`:""}</p>`+summaryHtml+
+      shown.map(a=>`<div class="card wide" style="text-align:left"><b>${esc(a.name)}</b> ${esc(kindZh[a.kind]||a.kind)}
         ${esc(a.target||"")} <b>${a.score??""} 分</b><br><small>${new Date(a.ts*1000).toLocaleString()}
-        AI 聽到：${esc(a.transcript||"")} ${esc(a.detail||"")}</small>
+        ${a.transcript?`AI 聽到：${esc(a.transcript)} `:""}${esc(a.detail||"")}</small>
         ${a.audioFile?`<br><audio controls preload="none" src="${API_BASE}/api/audio?file=${encodeURIComponent(a.audioFile)}&key=${encodeURIComponent(key)}"></audio>`:""}</div>`).join("");
       document.getElementById("teacherCsv").onclick=()=>{
         const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
@@ -441,7 +456,7 @@ function stageDone(kind){
 function shuffle(a){return a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1])}
 function matching(){
   pageToken++;guideAudio.pause();
-  let round=0,totalScore=0;
+  let round=0,totalScore=0,totalMistakes=0;
   function playRound(){
     const items=ITEMS.slice(round*8,round*8+8);
     let sel=null,done=0,mistakes=0;const t0=Date.now();
@@ -463,13 +478,13 @@ function matching(){
           if(done===items.length){const secs=Math.round((Date.now()-t0)/1000);
             const s=Math.max(75,100-mistakes*3-Math.max(0,secs-60));totalScore+=s;
             if(round===0){round=1;playRound()}else finish()}}
-        else{mistakes++;document.getElementById("st").innerHTML="<b>再想想看喔！</b>"}};
+        else{mistakes++;totalMistakes++;document.getElementById("st").innerHTML="<b>再想想看喔！</b>"}};
       zh.appendChild(b)});
   }
   function finish(){
     const avg=Math.round(totalScore/2);prog.matching=12;save();celebrate(avg);
     fetch(API_BASE+"/api/game",{method:"POST",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({name,kind:"matching",score:avg,detail:{}})}).catch(()=>{});
+      body:JSON.stringify({name,kind:"match",itemId:"tugboat-game-matching",target:"配對遊戲",score:avg,detail:`答對 12/12，錯誤 ${totalMistakes} 次`})}).catch(()=>{});
     app.innerHTML=`<div class="card"><h1 style="font-size:40px">🧩 配對完成！</h1><div class="score">${avg} 分</div>
      <button onclick="listening()">👂 聽音選圖</button>
      <button class="secondary" onclick="home()">🏠 首頁</button></div>`;
@@ -507,13 +522,21 @@ function listening(){
   function finish(){
     const score=Math.max(75,Math.round(firstTry/12*100));prog.listening=12;save();celebrate(score);
     fetch(API_BASE+"/api/game",{method:"POST",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({name,kind:"listening",score,detail:{firstTry,maxCombo,points}})}).catch(()=>{});
+      body:JSON.stringify({name,kind:"listen",itemId:"tugboat-game-listening",target:"聽音選圖",score,detail:`一次答對 ${firstTry}/12，最高連擊 ${maxCombo}`})}).catch(()=>{});
     app.innerHTML=`<div class="card"><h1 style="font-size:40px">👂 聽音選圖完成！</h1><div class="score">${score} 分</div>
      <p style="font-weight:700">一次答對 ${firstTry}/12 · 最高連擊 ${maxCombo}</p>
      <button onclick="home()">🏠 回首頁</button></div>`;
   }
   q();
 }
-fetch("items.json?v="+ASSET_V,{cache:"no-store"}).then(r=>r.json()).then(d=>{ITEMS=d;home()})
- .catch(()=>{app.innerHTML='<div class="card"><p class="err">教材載入失敗，請重新整理頁面。</p></div>'});
+(function loadItems(tries){
+  const ctl=("AbortController" in window)?new AbortController():null;
+  const timer=ctl?setTimeout(()=>ctl.abort(),8000):null;
+  fetch("items.json?v="+ASSET_V,{cache:"no-store",signal:ctl?ctl.signal:undefined})
+   .then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})
+   .then(d=>{if(timer)clearTimeout(timer);ITEMS=d;home()})
+   .catch(()=>{if(timer)clearTimeout(timer);
+     if(tries>0)setTimeout(()=>loadItems(tries-1),800);
+     else app.innerHTML='<div class="card" style="text-align:center;margin-top:40px"><p class="err">教材載入失敗，請檢查網路後重新整理頁面。</p><button onclick="location.reload()">重新整理</button></div>'});
+})(2);
 </script></body></html>
