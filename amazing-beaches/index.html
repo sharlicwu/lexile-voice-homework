@@ -70,7 +70,7 @@ a{color:#e4572e;font-weight:900}
 <canvas id="fx"></canvas><div class="wrap" id="app"><div class="card" style="text-align:center;margin-top:40px"><p style="font-weight:900;font-size:20px">載入中，請稍等…</p></div></div>
 <script>
 const API_BASE = window.FOOD_IDIOMS_API || "https://food-idioms-score.sharlicewu.workers.dev";
-const ASSET_V="20261230amazingbeaches1"; // bump when items/audio change so browsers do not serve stale cache
+const ASSET_V="20261230amazingbeaches2fastword"; // bump when items/audio change so browsers do not serve stale cache
 let ITEMS=[], name=localStorage.getItem("amazingBeaches_name")||"";
 let prog;try{prog=JSON.parse(localStorage.getItem("amazingBeaches_prog")||"null")}catch(e){prog=null}
 if(!prog||typeof prog!=="object")prog={};
@@ -375,7 +375,7 @@ async function recordStage(kind,idx){
     const chunks=[];let spoke=false,silenceStart=0,stopped=false,maxRms=0;
     cancelRec=()=>{stopped=true;chunks.length=0;try{proc.onaudioprocess=null;src.disconnect();proc.disconnect();mute.disconnect()}catch(e){}};
     const t0=performance.now();
-    const maxMs=kind==="word"?10000:18000, silenceMs=kind==="word"?1200:2500; // Wu 2026-12-29: longer pause, students finish speaking before scoring
+    const maxMs=kind==="word"?10000:18000, silenceMs=kind==="word"?800:2500; // Wu 2026-12-30: word pause felt long, 1200->800ms this pack only; sentence stays 2500ms
     proc.onaudioprocess=e=>{
       if(stopped)return;
       const d=e.inputBuffer.getChannelData(0);
@@ -442,7 +442,7 @@ async function recordStage(kind,idx){
         celebrate(d.score);st().innerHTML="";
         let go=true;
         advanceTimer=auto?setTimeout(()=>{
-          if(go&&token===pageToken&&state==="done")recordStage(kind,idx+1)},kind==="word"?2500:3200):null;
+          if(go&&token===pageToken&&state==="done")recordStage(kind,idx+1)},kind==="word"?1500:3200):null; // Wu 2026-12-30: word score dwell 2500->1500ms this pack only
         document.getElementById("stay").onclick=()=>{
           go=false;if(advanceTimer)clearTimeout(advanceTimer);
           document.getElementById("result").innerHTML="";
