@@ -70,7 +70,7 @@ a{color:#e4572e;font-weight:900}
 <canvas id="fx"></canvas><div class="wrap" id="app"><div class="card" style="text-align:center;margin-top:40px"><p style="font-weight:900;font-size:20px">載入中，請稍等…</p></div></div>
 <script>
 const API_BASE = window.FOOD_IDIOMS_API || "https://food-idioms-score.sharlicewu.workers.dev";
-const ASSET_V="20261230amazingbeaches2fastword"; // bump when items/audio change so browsers do not serve stale cache
+const ASSET_V="20261230amazingbeaches3trim"; // bump when items/audio change so browsers do not serve stale cache
 let ITEMS=[], name=localStorage.getItem("amazingBeaches_name")||"";
 let prog;try{prog=JSON.parse(localStorage.getItem("amazingBeaches_prog")||"null")}catch(e){prog=null}
 if(!prog||typeof prog!=="object")prog={};
@@ -337,7 +337,7 @@ async function recordStage(kind,idx){
     const ok=await playGuide(myFlow);
     if(token!==pageToken||myFlow!==flow||state!=="guide")return;
     if(!ok){st().innerHTML='<span class="err">按「再聽一次」聽老師唸，聽完會自動錄音喔！</span>';return}
-    if(auto){await new Promise(r=>setTimeout(r,600));
+    if(auto){await new Promise(r=>setTimeout(r,300)); // guide mp3 trailing silence trimmed 2026-12-30, short gap only
       if(token===pageToken&&myFlow===flow&&state==="guide")doRecord(myFlow)}
     else st().innerHTML='<span class="turn">🎤 按「現在就錄音」開始</span>';
   }
