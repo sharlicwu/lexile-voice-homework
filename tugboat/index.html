@@ -74,7 +74,7 @@ a{color:#e4572e;font-weight:900}
 <canvas id="fx"></canvas><div class="wrap" id="app"><div class="card" style="text-align:center;margin-top:40px"><p style="font-weight:900;font-size:20px">載入中，請稍等…</p></div></div>
 <script>
 const API_BASE = window.FOOD_IDIOMS_API || "https://food-idioms-score.sharlicewu.workers.dev";
-const ASSET_V="20261230tugboatJenny3summary1"; // bump when items/audio change so browsers do not serve stale cache
+const ASSET_V="20261230tugboatJenny3group1"; // bump when items/audio change so browsers do not serve stale cache
 let ITEMS=[], name=localStorage.getItem("tug_name")||"";
 let prog;try{prog=JSON.parse(localStorage.getItem("tug_prog")||"null")}catch(e){prog=null}
 if(!prog||typeof prog!=="object")prog={};
@@ -201,21 +201,31 @@ function home(){
       const normKind=k=>({matching:"match",listening:"listen"}[k]||k);
       const byStudent={};
       all.forEach(a=>{const n=String(a.name||"（未填名字）").trim()||"（未填名字）";
-        const s=byStudent[n]||(byStudent[n]={name:n,last:0,counts:{word:0,sentence:0,match:0,listen:0},scoreSum:0,scoreN:0});
-        const k=normKind(a.kind); if(s.counts[k]!=null)s.counts[k]++;
+        const s=byStudent[n]||(byStudent[n]={name:n,last:0,counts:{word:0,sentence:0,match:0,listen:0},scoreSum:0,scoreN:0,records:[]});
+        s.records.push(a); const k=normKind(a.kind); if(s.counts[k]!=null)s.counts[k]++;
         if(a.ts>s.last)s.last=a.ts;
         const sc=Number(a.score); if(Number.isFinite(sc)){s.scoreSum+=sc;s.scoreN++}});
       const students=Object.values(byStudent).sort((x,y)=>y.last-x.last);
-      const summaryHtml=`<div class="card wide" style="text-align:left"><h2 style="margin:4px 0 8px">📊 學生練習總覽</h2>`+
-        (students.length?students.map(s=>`<div style="padding:8px 0;border-top:1px solid #0002"><b>${esc(s.name)}</b>　平均 <b>${s.scoreN?Math.round(s.scoreSum/s.scoreN):"—"} 分</b><br><small>單字 ${s.counts.word} 次・句子 ${s.counts.sentence} 次・配對 ${s.counts.match} 次・聽音 ${s.counts.listen} 次<br>最後練習：${s.last?new Date(s.last*1000).toLocaleString():"—"}</small></div>`).join("")
-        :`<p class="note">目前還沒有學生練習紀錄</p>`)+`</div><h2 style="text-align:center">練習明細</h2>`;
-      app.innerHTML=`<h1>老師看成績</h1><p style="text-align:center"><button class="pale" onclick="home()">🏠 首頁</button>
-      <button class="secondary" id="teacherCsv">下載 CSV</button></p>
-      <p class="note">共 ${all.length} 筆${all.length>shown.length?`，先顯示最新 ${shown.length} 筆，全部請下載 CSV`:""}</p>`+summaryHtml+
-      shown.map(a=>`<div class="card wide" style="text-align:left"><b>${esc(a.name)}</b> ${esc(kindZh[a.kind]||a.kind)}
+      const recHtml=a=>`<div style="padding:8px 0;border-top:1px solid #0002">${esc(kindZh[a.kind]||a.kind)}
         ${esc(a.target||"")} <b>${a.score??""} 分</b><br><small>${new Date(a.ts*1000).toLocaleString()}
         ${a.transcript?`AI 聽到：${esc(a.transcript)} `:""}${esc(a.detail||"")}</small>
-        ${a.audioFile?`<br><audio controls preload="none" src="${API_BASE}/api/audio?file=${encodeURIComponent(a.audioFile)}&key=${encodeURIComponent(key)}"></audio>`:""}</div>`).join("");
+        ${a.audioFile?`<br><audio controls preload="none" src="${API_BASE}/api/audio?file=${encodeURIComponent(a.audioFile)}&key=${encodeURIComponent(key)}"></audio>`:""}</div>`;
+      const summaryHtml=`<div class="card wide" style="text-align:left"><h2 style="margin:4px 0 8px">📊 學生練習總覽</h2>
+        <p><input id="teacherSearch" type="search" placeholder="🔍 搜尋學生名字" style="font-size:18px;padding:10px 14px;border:2px solid #b8c9dd;border-radius:14px;width:min(320px,90%)"></p>`+
+        (students.length?students.map(s=>`<details class="studentGroup" data-name="${esc(s.name.toLowerCase())}" style="padding:8px 0;border-top:1px solid #0002">
+          <summary style="cursor:pointer"><b>${esc(s.name)}</b>　平均 <b>${s.scoreN?Math.round(s.scoreSum/s.scoreN):"—"} 分</b>　共 ${s.records.length} 筆<br>
+          <small>單字 ${s.counts.word} 次・句子 ${s.counts.sentence} 次・配對 ${s.counts.match} 次・聽音 ${s.counts.listen} 次<br>
+          最後練習：${s.last?new Date(s.last*1000).toLocaleString():"—"}　（點名字展開全部紀錄）</small></summary>
+          ${s.records.map(recHtml).join("")}</details>`).join("")
+        :`<p class="note">目前還沒有學生練習紀錄</p>`)+`</div>`;
+      app.innerHTML=`<h1>老師看成績</h1><p style="text-align:center"><button class="pale" onclick="home()">🏠 首頁</button>
+      <button class="secondary" id="teacherCsv">下載 CSV</button></p>
+      <p class="note">共 ${all.length} 筆，依學生分組，點學生名字展開他的全部紀錄和錄音</p>`+summaryHtml;
+      const searchEl=document.getElementById("teacherSearch");
+      if(searchEl)searchEl.oninput=()=>{const q=searchEl.value.trim().toLowerCase();
+        document.querySelectorAll(".studentGroup").forEach(g=>{
+          const hit=!q||g.dataset.name.includes(q);
+          g.style.display=hit?"":"none"; if(q&&hit)g.open=true; if(!q)g.open=false;});};
       document.getElementById("teacherCsv").onclick=()=>{
         const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
         const csv="\ufefftime,name,kind,item,target,transcript,score,detail\n"+all.map(a=>
